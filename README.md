@@ -92,7 +92,7 @@ Only put shared material there. Search returns a matching line, capped at
 
 ### LH Drop
 
-Send one Sideband file attachment (not inline media), 1 byte to 256 KiB.
+Send one Sideband file attachment or inline Sideband image (WebP, returned as a file), 1 byte to 256 KiB.
 Use a simple filename like test.txt. The reply includes /get ID to fetch a
 copy. /files lists up to five saved files per authorised sender; /delete ID
 removes one. Identical bytes reuse an ID. Core stores files unencrypted in

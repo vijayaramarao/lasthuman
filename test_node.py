@@ -110,3 +110,18 @@ class Messages(unittest.TestCase):
             self.assertIn("Five", call(file=["test", b"more"])[0])
             self.assertIn("Removed", call("/delete "+key)[0])
             self.assertFalse(call("/get "+key)[1])
+
+    def test_inline_image(self):
+        import base64, tempfile, drop
+        from pathlib import Path
+        image = base64.b64decode("UklGRiIAAABXRUJQVlA4IBYAAAAwAQCdASoBAAEADsD+JaQAA3AAAAAA")
+        with tempfile.TemporaryDirectory() as folder:
+            db = Path(folder)/"drop"
+            self.msg.content = b""
+            self.msg.fields = {LXMF.FIELD_IMAGE: ["webp", image]}
+            receipt, _ = drop.handle(self.msg, self.allowed, db)
+            self.assertIn("Saved", receipt)
+            self.msg.fields = {}
+            self.msg.content = receipt[receipt.index("/get"):].encode()
+            self.assertEqual(drop.handle(self.msg, self.allowed, db)[1][drop.FIELD],
+                             [["image.webp", image]])
