@@ -64,4 +64,4 @@ Not a substitute for emergency communications.
 
 Uses upstream Reticulum and LXMF rather than a custom transport. Both report
 the Reticulum License. Sideband, dependencies and model weights are not
-included in the source bundle. This private draft grants no new licence.
+included in the source bundle. Original code: Apache-2.0. Documentation: CC BY 4.0. See LICENSING.md for exclusions and dependency terms.

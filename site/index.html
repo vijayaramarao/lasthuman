@@ -6,13 +6,27 @@ header,footer,small{font:700 14px monospace;letter-spacing:.12em;color:#ff753b}
 header,footer{padding:20px 0;border-block:1px solid #555}
 h1{font:900 clamp(44px,9vw,110px)/.98 system-ui;letter-spacing:-.065em;margin:9vh 0 4vh}
 p{max-width:54ch;color:#cacdc3}section{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,275px),1fr));gap:1px;background:#444;margin:6vh 0}article{background:#191b18;padding:24px}h2{margin:10px 0}
-</style>
+a{color:#ff9868}pre{overflow:auto;background:#191b18;padding:1em}details{margin:2em 0}summary{cursor:pointer;color:#ff9868}</style>
 <header>◉  LAST HUMAN / FIELD NOTES 001</header>
 <main><h1>When the internet<br>goes offline.</h1>
 <p>Keep talking over local Wi-Fi. Ask a computer nearby for help. Last Human is building open-source tools on Reticulum, starting with a phone and a home server.</p>
 <section>
 <article><small>01 / PROTOTYPE</small><h2>LH Core</h2>Send /ping from an approved Sideband address to check the link.</article>
 <article><small>02 / PROTOTYPE</small><h2>LH Intelligence</h2>Get short answers from a local model running on your server.</article>
-<article><small>03 / PLANNED</small><h2>LH Watch</h2>See which interfaces are up and when a message last arrived.</article>
-</section></main>
+<article><small>03 / PROTOTYPE</small><h2>LH Watch</h2>See which interfaces are up and when a message last arrived.</article>
+<article><small>04 / ALPHA</small><h2>LH Drop</h2>Exchange small files and images. Type /files to see your saved items.</article>
+<article><small>05 / ALPHA</small><h2>LH Library</h2>Search local field notes. Try /find power.</article>
+</section>
+<h2>First message · Linux + Android</h2>
+<p>Private alpha · For testers with the source archive. Use Python 3.14 and a non-root account. On Android, copy your LXMF address from Sideband Preferences.</p>
+<details><summary>Installation and pairing</summary>
+<p>Verify the archive beside SHA256SUMS. On a connected Linux host:</p>
+<pre>sha256sum -c SHA256SUMS
+tar xzf lasthuman-0.1.0-alpha.tar.gz
+cd lasthuman-0.1.0-alpha
+./install.sh</pre>
+<p>Follow ALPHA.md to configure the LAN interface. Replace PHONE_ADDRESS with your 32-digit hex address.</p>
+<pre>.venv/bin/python node.py --config .state/rns --allow PHONE_ADDRESS</pre>
+<p>Add the printed address in Sideband and send /ping. Look for “Last Human online.” Open Watch at http://127.0.0.1:8787 on the server. Keep .state private. No AI model is needed for this test.</p></details>
+<p>© 2026 VijayaRamaraoBANDLA · Original code: Apache 2.0 · Documentation: <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. Branding excluded. Reticulum and LXMF have separate terms.</p></main>
 <footer>LASTHUMAN.CO  /  IN DEVELOPMENT</footer></html>

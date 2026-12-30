@@ -100,3 +100,7 @@ copy. /files lists up to five saved files per authorised sender; /delete ID
 removes one. Identical bytes reuse an ID. Core stores files unencrypted in
 .state/drop.sqlite, not in AI prompts or the shared library. Revoking a peer
 does not erase its files. Interrupted transfers require a fresh send.
+
+## Licensing
+
+[Apache-2.0 code, CC BY 4.0 documentation, brand exclusions and third-party terms](LICENSING.md).
