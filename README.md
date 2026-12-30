@@ -1,7 +1,7 @@
 # Last Human · lasthuman.co
 [Website](https://lasthuman.co) · [Backlog](https://github.com/vijayaramarao/lasthuman/issues) · [Milestones](https://github.com/vijayaramarao/lasthuman/milestones)
 
-**Prototype:** Core and Intelligence share `node.py`. Watch runs alongside Core. The other seven modules are planned.
+**Prototype:** Core and Intelligence share `node.py`. Watch runs alongside Core. Library includes basic field note search. The remaining six modules are planned.
 
 Open-source tools for when the internet goes away.
 
@@ -71,7 +71,7 @@ local port for remote access, not a public reverse proxy.
 
 Allowed peers can send /help, /ping, /status, /uptime (Core process),
 /storage (Core volume), /network or /ask followed by a question.
-Plain text also invokes the model. No history, shell commands or tool access.
+Plain text also invokes the model. No shell commands or tool access.
 For llama.cpp use --model unix:/data/ai/ai.sock with a local llama-server
 bound via --host /ipc/ai.sock and a private shared directory mounted at
 /ipc on the server and /data/ai on Core. The inference container needs no
