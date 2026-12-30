@@ -1,0 +1,33 @@
+# Last Human · lasthuman.co
+Open-source tools for when the internet goes away.
+
+Independent projects built on Reticulum. The site distributes software and documentation; it is never required for local operation. Start with one repository and independently runnable tools. Working names only.
+
+## 01 — A useful answer offline
+- LH Intelligence: allowlisted LXMF messages from Sideband to a local Ollama model. Bound reply length; no shell access.
+- LH Watch: show local interface health and last delivery without logging message bodies.
+- LH Core: package the tested setup for Linux, starting with an installer rather than a new distribution.
+
+Acceptance: disconnect WAN, send a fresh question from Android over LAN to Zima, receive an answer, restart the service and verify its identity persists. Repeat with the model offline and verify a clear failure reply.
+
+## 02 — Disconnected data
+- LH Lab: reproduce link interruptions and throttling in tests.
+- LH Drop: resume a file transfer and verify contents after interruption.
+- LH Library: search a local collection and sync only changed articles.
+- LH Git: exchange Git bundles and compare resulting refs.
+
+## 03 — Community and devices
+- LH Bridge: opt-in forwarding with loop prevention and explicit trust boundaries.
+- LH Home: read-only Home Assistant telemetry before controls.
+- LH Rescue: timestamped check-ins with expiry, explicit location consent and delivery status; not an emergency service.
+
+Before each release: compare maintained upstream tools, check names and licences, document offline installation and test on real devices. Distinguish LAN tests from radio performance.
+
+## Local prototype (Python 3.14)
+
+    python3 -m venv .venv
+    .venv/bin/pip install -r requirements.txt
+    .venv/bin/python -m unittest
+    .venv/bin/python node.py --allow YOUR_SIDEBAND_LXMF_ADDRESS
+
+Replace the placeholder with 32 hex digits. The node announces on configured Reticulum interfaces; use a LAN-only configuration for private tests. Keep .state private and run from the same directory each time. Send /ping to the printed address. Add --model NAME for an already installed local Ollama model (disable cloud features). Do not point two automated responders at each other. Tests simulate transport, identity lookup and Ollama. Open site/index.html directly to preview the site.
