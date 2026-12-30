@@ -1,9 +1,9 @@
 # Last Human · lasthuman.co
-**v0.1.0-alpha** · [Start here: Linux installation and field tests](ALPHA.md)
+**v0.2.0-alpha** · [Start here: Linux installation and field tests](ALPHA.md)
 
 [Website](https://lasthuman.co) · [Backlog](https://github.com/vijayaramarao/lasthuman/issues) · [Milestones](https://github.com/vijayaramarao/lasthuman/milestones)
 
-**Prototype:** Core and Intelligence share `node.py`. Watch runs alongside Core. Library includes basic field note search. Drop supports small attachments. The development branch also includes Bridge, Lab, Rescue, Home and Git prototypes.
+**Prototype:** Core and Intelligence share `node.py`. Watch runs alongside Core. Library includes basic field note search. Drop supports small attachments. This alpha also includes Bridge, Lab, Rescue, Home and Git prototypes.
 
 Tools for when the internet goes away.
 
