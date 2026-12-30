@@ -1,4 +1,8 @@
 # Last Human · lasthuman.co
+[Website](https://lasthuman.co) · [Backlog](https://github.com/vijayaramarao/lasthuman/issues) · [Milestones](https://github.com/vijayaramarao/lasthuman/milestones)
+
+**Prototype:** Core and Intelligence share `node.py`. The remaining modules are planned.
+
 Open-source tools for when the internet goes away.
 
 Independent projects built on Reticulum. The site distributes software and documentation; it is never required for local operation. Start with one repository and independently runnable tools. Working names only.

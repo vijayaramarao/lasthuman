@@ -2,3 +2,10 @@
 __pycache__/
 .state/
 .wrangler/
+
+.env
+.env.*
+.dev.vars*
+*.pem
+*.key
+.reticulum/
