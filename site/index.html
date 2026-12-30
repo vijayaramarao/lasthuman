@@ -1,34 +1,54 @@
-<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Last Human — Offline tools</title>
-<style>
-body{background:#131512;color:#f4f1e7;margin:5vw auto;padding:0 6vw;max-width:1050px;font:18px/1.5 system-ui}
-header,footer,small{font:700 14px monospace;letter-spacing:.12em;color:#ff753b}
-header,footer{padding:20px 0;border-block:1px solid #555}
-h1{font:900 clamp(44px,9vw,110px)/.98 system-ui;letter-spacing:-.065em;margin:9vh 0 4vh}
-p{max-width:54ch;color:#cacdc3}section{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,275px),1fr));gap:1px;background:#444;margin:6vh 0}article{background:#191b18;padding:24px}h2{margin:10px 0}
-a{color:#ff9868}pre{overflow:auto;background:#191b18;padding:1em}details{margin:2em 0}summary{cursor:pointer;color:#ff9868}</style>
-<header>◉  LAST HUMAN / FIELD NOTES 001</header>
-<main><h1>When the internet<br>goes offline.</h1>
-<p>Keep talking over local Wi-Fi. Ask a computer nearby for help. Last Human is building open-source tools on Reticulum, starting with a phone and a home server.</p>
-<p><a href="https://github.com/vijayaramarao/lasthuman/releases/tag/v0.1.0-alpha">Get v0.1.0-alpha</a> · <a href="https://github.com/vijayaramarao/lasthuman">GitHub</a> · <a href="https://github.com/vijayaramarao/lasthuman/blob/v0.1.0-alpha/ALPHA.md">Setup guide</a></p>
-<section>
-<article><small>01 / ALPHA</small><h2>LH Core</h2>Send /ping from an approved Sideband address to check the link.</article>
-<article><small>02 / ALPHA</small><h2>LH Intelligence</h2>Get short answers from a local model running on your server.</article>
-<article><small>03 / ALPHA</small><h2>LH Watch</h2>See which interfaces are up and when a message last arrived.</article>
-<article><small>04 / ALPHA</small><h2>LH Drop</h2>Exchange small files and images. Type /files to see your saved items.</article>
-<article><small>05 / ALPHA</small><h2>LH Library</h2>Search local field notes. Try /find power.</article>
-</section>
-<h2>First message · Linux + Android</h2>
-<p>Public alpha · Download the archive and SHA256SUMS below. Use Python 3.14 and a non-root account. On Android, copy your LXMF address from Sideband Preferences.</p>
-<p><a href="https://github.com/vijayaramarao/lasthuman/releases/download/v0.1.0-alpha/lasthuman-0.1.0-alpha.tar.gz">Download source (.tar.gz)</a> · <a href="https://github.com/vijayaramarao/lasthuman/releases/download/v0.1.0-alpha/SHA256SUMS">SHA256SUMS</a></p>
-<details><summary>Installation and pairing</summary>
-<p>Verify the archive beside SHA256SUMS. On a connected Linux host:</p>
-<pre>sha256sum -c SHA256SUMS
-tar xzf lasthuman-0.1.0-alpha.tar.gz
-cd lasthuman-0.1.0-alpha
-./install.sh</pre>
-<p>Follow ALPHA.md to configure the LAN interface. Replace PHONE_ADDRESS with your 32-digit hex address.</p>
-<pre>.venv/bin/python node.py --config .state/rns --allow PHONE_ADDRESS</pre>
-<p>Add the printed address in Sideband and send /ping. Look for “Last Human online.” Open Watch at http://127.0.0.1:8787 on the server. Keep .state private. No AI model is needed for this test.</p></details>
-<p>© 2026 VijayaRamaraoBANDLA · Original code: Apache 2.0 · Documentation: <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. Branding excluded. Reticulum and LXMF have separate terms.</p></main>
-<footer>LASTHUMAN.CO  /  PUBLIC ALPHA</footer></html>
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Last Human — Offline messaging, files and local AI over Reticulum</title>
+<meta name="description" content="Turn a Linux computer into a local messaging hub. Exchange files, search field notes and ask a local AI from Android over Wi-Fi, without internet access.">
+<meta name="theme-color" content="#0c1111"><link rel="canonical" href="https://lasthuman.co/">
+<meta property="og:title" content="Last Human — Stay connected when the internet goes dark.">
+<meta property="og:image" content="https://lasthuman.co/ridge.webp">
+<link rel="icon" href="mark.svg"><link rel="stylesheet" href="style.css">
+</head><body>
+<header><nav><a class="brand" href="./"><img src="mark.svg" alt="" width="36" height="36">LAST HUMAN</a>
+<a href="#demo">How it works</a><a href="#setup">Quick start</a><a class="git" href="https://github.com/vijayaramarao/lasthuman">GitHub ↗</a></nav></header>
+<main>
+<div class="hero"><div class="wrap">
+<div class="label"><i></i> RETICULUM &nbsp; / &nbsp; PUBLIC ALPHA 0.1.0</div>
+<h1>WHEN THE INTERNET<br>GOES DARK<span>.</span><br><span>STAY CONNECTED.</span></h1>
+<p>Turn a Linux computer into a local hub for your Android phone. Send messages, share files and ask a local AI over Wi-Fi. No internet required after setup.</p>
+<div class="actions"><a class="btn" href="#setup">Get started <b>↓</b></a><a class="btn alt" href="#demo">Try the demo <b>↗</b></a></div>
+</div></div>
+<section id="demo"><div class="wrap grid">
+<div><div class="label">01 &nbsp; / &nbsp; FIELD DEMO</div>
+<h2>YOUR PHONE.<br>YOUR SERVER.</h2>
+<p>Sideband on your phone sends a signed message to Last Human on your computer. Reticulum carries it across your local network.</p>
+<p>Pick a command to see an example reply. This demo runs in your browser and sends nothing.</p>
+</div>
+<div class="panel"><div class="label">SIDEBAND &nbsp; → &nbsp; LAST HUMAN</div>
+<div class="choices"><button aria-pressed="true">/ping</button><button>/files</button><button>/find wifi</button><button>/ask</button><button>/network</button></div>
+<div aria-live="polite"><div id="query">/ping</div><div id="reply">Last Human online.</div>
+<div id="info">Core · Check that the server can reply.</div></div></div>
+</div></section>
+<section class="paper" id="setup"><div class="wrap"><div class="label">02 &nbsp; / &nbsp; QUICK START</div>
+<h2>YOUR FIRST SIGNAL.</h2>
+<p>Start with Linux, Python 3.14 and an Android phone on the same local network. No dedicated radio or AI model needed.</p>
+<div class="actions"><a class="btn" href="https://github.com/vijayaramarao/lasthuman/releases/download/v0.1.0-alpha/lasthuman-0.1.0-alpha.tar.gz">Download source <b>↓</b></a><a href="https://github.com/vijayaramarao/lasthuman/releases/download/v0.1.0-alpha/SHA256SUMS">SHA256SUMS ↓</a><a href="https://github.com/vijayaramarao/lasthuman/releases/tag/v0.1.0-alpha">Release notes ↗</a></div>
+<div class="steps"><div><h3>01 &nbsp; Install on Linux</h3><p>Save both downloads together. Run as a non-root user with internet access for dependencies.</p></div>
+<div class="code"><pre>sha256sum -c SHA256SUMS &amp;&amp;
+tar xzf lasthuman-0.1.0-alpha.tar.gz &amp;&amp;
+cd lasthuman-0.1.0-alpha &amp;&amp;
+./install.sh</pre><button id="copy">Copy</button></div>
+<div><h3>02 &nbsp; Pair your phone</h3><p>Install <a href="https://github.com/markqvist/Sideband/releases">Sideband</a> and copy your LXMF address from Preferences.</p></div>
+<p>Follow the <a href="https://github.com/vijayaramarao/lasthuman/blob/v0.1.0-alpha/ALPHA.md">LAN setup guide ↗</a> to select your network interface and allow your phone. Keep your private keys on your device.</p>
+<div><h3>03 &nbsp; Send a ping</h3><p>Add the address printed by Core as a new Sideband conversation.</p></div>
+<p>Send <code>/ping</code>. Look for <strong>Last Human online.</strong> Then send <code>/library</code> to browse the built-in field notes.</p></div></div></section>
+<section><div class="wrap grid"><div><div class="label">03 &nbsp; / &nbsp; FIELD NOTES</div><h2>TESTED AT HOME.</h2>
+<p>Android + ZimaCube · Brisbane, Australia</p>
+<p>We sent a photo to the server and retrieved it. A local AI answered a separate question in about six seconds. The AI container had no network access. The home router still had internet.</p></div>
+<div>
+<details open><summary>What happens during an outage?</summary><p>Keep the server and access point powered. Devices must still be able to reach each other. This alpha is not an emergency service or a replacement for one.</p></details>
+<details><summary>Where does my data go?</summary><p>Drop stores files on the server in plaintext, up to five files per sender, 256 KiB each. The local socket AI remembers two exchanges per sender in RAM for 15 idle minutes. Send /forget to clear that context.</p></details>
+<details><summary>How do I add AI?</summary><p>Bring your own model and a local llama.cpp or Ollama server. See the <a href="https://github.com/vijayaramarao/lasthuman#commands-and-offline-inference">inference guide</a>. Model weights are not bundled.</p></details>
+<details><summary>Can I contribute?</summary><p>Yes. Read the <a href="https://github.com/vijayaramarao/lasthuman/blob/main/LICENSING.md">licences</a> and <a href="https://github.com/vijayaramarao/lasthuman/issues">open issues</a>. Original code is Apache 2.0. Reticulum and LXMF have separate terms.</p></details>
+</div></div></section></main>
+<footer class="wrap">© 2026 VijayaRamaraoBANDLA · Last Human &nbsp; / &nbsp; <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0 docs</a> · <a href="fonts.txt">Fonts</a></footer>
+<script src="demo.js"></script></body></html>
