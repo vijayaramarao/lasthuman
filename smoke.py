@@ -45,6 +45,8 @@ def run(root):
         info = {}
         sent = False
         queued = False
+        stage = 0
+        payload = os.urandom(16384)
 
         def submit(action, token=None):
             data = dict(token=token or (root / ".state/operator").read_text(),
@@ -54,7 +56,7 @@ def run(root):
             with urllib.request.urlopen(req, timeout=3) as res:
                 return res.read()
 
-        for _ in range(450 if model else 70):
+        for _ in range(450 if model else 160):
             time.sleep(0.2)
             if child.poll() is not None:
                 raise RuntimeError("Node stopped")
@@ -82,7 +84,7 @@ def run(root):
             if received and info["counts"].get("Delivered"):
                 assert received[0].signature_validated and received[0].source_hash == address
                 assert (b"Canberra" in received[0].content if model else received[0].content == b"Last Human online.")
-                assert info["counts"]["Accepted"] == 1
+                assert info["counts"]["Accepted"] >= 1
                 assert any(i["status"] for i in info["interfaces"])
                 with urllib.request.urlopen(url, timeout=2) as response:
                     assert b"Node activity" in response.read()
@@ -92,6 +94,25 @@ def run(root):
                 if len(received) < 2 or info["counts"]["Delivered"] < 2:
                     continue
                 assert received[1].signature_validated and received[1].content == b"Console test"
+                field = LXMF.FIELD_FILE_ATTACHMENTS
+                if stage == 0:
+                    router.handle_outbound(LXMF.LXMessage(peer, local, "upload",
+                        fields={field: [["sample.bin", payload]]}, desired_method=LXMF.LXMessage.DIRECT))
+                    stage = 1
+                    continue
+                if len(received) < 3:
+                    continue
+                if stage == 1:
+                    assert b"/get " in received[2].content, received[2].content
+                    request = "/get " + received[2].content.decode().split()[-1]
+                    router.handle_outbound(LXMF.LXMessage(peer, local, request,
+                        desired_method=LXMF.LXMessage.DIRECT))
+                    stage = 2
+                    continue
+                if len(received) < 4 or info["counts"]["Delivered"] < 4:
+                    continue
+                assert received[3].signature_validated
+                assert received[3].fields[field] == [["sample.bin", payload]]
                 assert b"Access list saved" in submit("remove")
                 assert b"Allow the peer first" in submit("send")
                 print("Signed round trip and console verified:", info["counts"])

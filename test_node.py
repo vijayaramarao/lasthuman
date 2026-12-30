@@ -81,3 +81,32 @@ class Messages(unittest.TestCase):
             (root / "link.txt").symlink_to(root / "private")
             self.assertIn("test.md", node.search("checklist", root))
             self.assertNotIn("secret", node.search("secret", root))
+
+    def test_drop(self):
+        import drop
+        import tempfile
+        from pathlib import Path
+        with tempfile.TemporaryDirectory() as root:
+            def call(cmd="", file=None):
+                self.msg.fields = {drop.FIELD: [file]} if file else {}
+                self.msg.content = cmd.encode()
+                return drop.handle(self.msg, self.allowed, Path(root)/"files")
+            self.assertIn("Rename", call(file=["../bad", b"x"])[0])
+            self.assertIn("256", call(file=["big", bytes(drop.LIMIT+1)])[0])
+            file = ["note.txt", b"hello"]
+            key = call(file=file)[0].split()[-1]
+            self.assertIn("Already", call(file=file)[0])
+            self.assertEqual(call("/get "+key)[1][drop.FIELD], [file])
+            first = self.msg.source_hash
+            self.msg.source_hash = b"other"
+            self.assertIsNone(call("/files"))
+            self.allowed.append(b"other")
+            self.assertNotIn(key, call("/files")[0])
+            self.assertFalse(call("/get "+key)[1])
+            self.assertIn("not found", call("/delete "+key)[0])
+            self.msg.source_hash = first
+            for i in range(4):
+                call(file=["test", bytes([i])])
+            self.assertIn("Five", call(file=["test", b"more"])[0])
+            self.assertIn("Removed", call("/delete "+key)[0])
+            self.assertFalse(call("/get "+key)[1])

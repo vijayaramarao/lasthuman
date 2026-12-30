@@ -1,5 +1,6 @@
 """Last Human: private LXMF responder."""
 import argparse
+import drop
 from fieldnotes import search
 import http.client
 import socket
@@ -18,7 +19,7 @@ import RNS
 
 START = time.monotonic()
 BUSY = threading.Lock()
-HELP = "/ping /status /storage /network /uptime /help /ask <question> /forget /library /find <words>"
+HELP = "/ping /status /storage /network /uptime /help /ask <question> /forget /drop /files /library /find <words>"
 
 
 class Memory:
@@ -144,10 +145,10 @@ def main():
     watch = Watch(network, local.hash.hex())
     server = watch.server(args.port)
 
-    def send(identity, body):
+    def send(identity, body, fields=None):
         peer = RNS.Destination(identity, RNS.Destination.OUT, RNS.Destination.SINGLE,
                                "lxmf", "delivery")
-        reply = LXMF.LXMessage(peer, local, body, desired_method=LXMF.LXMessage.DIRECT)
+        reply = LXMF.LXMessage(peer, local, body, fields=fields or {}, desired_method=LXMF.LXMessage.DIRECT)
         reply.register_delivery_callback(lambda _: watch.record("Delivered"))
         reply.register_failed_callback(lambda _: watch.record("Failed"))
         router.handle_outbound(reply)
@@ -160,9 +161,12 @@ def main():
     def receive(message):
         allowed = console.allowed
         watch.record("Accepted" if message.signature_validated and message.source_hash in allowed else "Rejected")
-        body = answer(message, allowed, args.model, watch, memory)
+        result = drop.handle(message, allowed, state / "drop.sqlite")
+        if result is None:
+            result = answer(message, allowed, args.model, watch, memory), {}
+        body, fields = result
         if body and message.source_hash in console.allowed:
-            send(message.source.identity, body)
+            send(message.source.identity, body, fields)
 
     router.register_delivery_callback(receive)
     print("Last Human:", local.hash.hex(), flush=True)

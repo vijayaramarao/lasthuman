@@ -1,7 +1,7 @@
 # Last Human · lasthuman.co
 [Website](https://lasthuman.co) · [Backlog](https://github.com/vijayaramarao/lasthuman/issues) · [Milestones](https://github.com/vijayaramarao/lasthuman/milestones)
 
-**Prototype:** Core and Intelligence share `node.py`. Watch runs alongside Core. Library includes basic field note search. The remaining six modules are planned.
+**Prototype:** Core and Intelligence share `node.py`. Watch runs alongside Core. Library includes basic field note search. Drop supports small attachments. The remaining five modules are planned.
 
 Open-source tools for when the internet goes away.
 
@@ -89,3 +89,12 @@ Use /library or /find power. All allowed peers may search the four bundled
 guides and any .txt or .md notes in library/ (Docker: data/library/).
 Only put shared material there. Search returns a matching line, capped at
 320 bytes, from the first 64 KiB per note and up to 100 directory entries.
+
+### LH Drop
+
+Send one Sideband file attachment (not inline media), 1 byte to 256 KiB.
+Use a simple filename like test.txt. The reply includes /get ID to fetch a
+copy. /files lists up to five saved files per authorised sender; /delete ID
+removes one. Identical bytes reuse an ID. Core stores files unencrypted in
+.state/drop.sqlite, not in AI prompts or the shared library. Revoking a peer
+does not erase its files. Interrupted transfers require a fresh send.
