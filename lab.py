@@ -38,6 +38,15 @@ def trial(profile, respond, seed=42, count=20):
     return delays, retries, replies
 
 
+def compact(text):
+    if len(text.encode()) <= 160:
+        return text
+    prefix = text.encode()[:157].decode(errors="ignore")
+    if not text[len(prefix)].isspace():
+        prefix = prefix.rpartition(" ")[0] or prefix
+    return prefix.rstrip() + "…"
+
+
 def command(prompt, ask):
     arg = prompt.partition(" ")[2].strip()
     if arg.startswith("ask "):
@@ -47,7 +56,7 @@ def command(prompt, ask):
         _, _, replies = trial("relay", lambda: ask(question), count=1)
         if not replies:
             return "Simulation: reply lost."
-        return "Simulated relay: " + replies[0].encode()[:160].decode(errors="ignore")
+        return "Simulated relay: " + compact(replies[0])
     if arg not in ROUTES:
         return HELP
     delays, retries, _ = trial(arg, lambda: "pong")

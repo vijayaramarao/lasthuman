@@ -21,5 +21,9 @@ class LabTests(unittest.TestCase):
 
     def test_relay(self):
         ask = Mock(return_value="💬"*80)
-        self.assertEqual(lab.command("/lab ask Hi", ask), "Simulated relay: "+"💬"*40)
+        self.assertEqual(lab.command("/lab ask Hi", ask), "Simulated relay: "+"💬"*39+"…")
         ask.assert_called_once_with("Hi")
+
+    def test_word_limit(self):
+        self.assertEqual(lab.compact("a"*160), "a"*160)
+        self.assertEqual(lab.compact("a"*150+" wavelengths"), "a"*150+"…")
