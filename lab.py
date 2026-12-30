@@ -10,7 +10,7 @@ ROUTES = {
     "slow": [(0, 2000)],
     "outage": [(1, 100)],
 }
-HELP = "Simulation only: /lab clear | weak | relay | slow | outage. /lab ask <question> tests a virtual relay with local AI."
+HELP = "Simulation only: /lab clear | weak | relay | slow | outage | recover [seconds]. /lab ask <question> tests a virtual relay with local AI."
 
 
 def trial(profile, respond, seed=42, count=20):
@@ -49,6 +49,17 @@ def compact(text):
 
 def command(prompt, ask):
     arg = prompt.partition(" ")[2].strip()
+    if arg.split()[:1] == ["recover"]:
+        parts = arg.split()
+        if len(parts) == 1:
+            parts.append("30")
+        if len(parts) != 2 or not parts[1].isascii() or not parts[1].isdigit() or len(parts[1]) > 3 or int(parts[1]) > 120:
+            return "Use /lab recover [0-120 seconds]."
+        seconds = int(parts[1])
+        delivered, expired, duplicates = recover(seconds)
+        return (f"Simulation: {seconds}s outage, 30s expiry. "
+                f"{len(delivered)}/10 delivered, {len(expired)} expired. "
+                f"Duplicates blocked: {duplicates}.")
     if arg.startswith("ask "):
         question = arg[4:].strip()
         if len(question.encode()) > 155:
@@ -64,3 +75,30 @@ def command(prompt, ask):
     return (f"Simulation: {arg}, {len(ROUTES[arg])+1} nodes. "
             f"{len(delays)}/20 round trips, {retries} retries. "
             f"Mean successful RTT: {latency}. No RF measurements.")
+
+
+def recover(seconds, lose_first_ack=True):
+    """Relay buffers a message every 5 s. Forward one per second after recovery."""
+    pending = []
+    delivered = {}
+    expired = []
+    duplicates = 0
+    for now in range(76):
+        if now < 50 and now % 5 == 0:
+            pending.append(now)
+        while pending and now - pending[0] >= 30:
+            old = pending.pop(0)
+            if old not in delivered:
+                expired.append(old)
+        if now < seconds or not pending:
+            continue
+        message_id = pending[0]
+        if message_id in delivered:
+            duplicates += 1
+        else:
+            delivered[message_id] = now
+            if lose_first_ack:
+                lose_first_ack = False
+                continue
+        pending.pop(0)
+    return delivered, expired, duplicates

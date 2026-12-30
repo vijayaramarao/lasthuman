@@ -27,3 +27,24 @@ class LabTests(unittest.TestCase):
     def test_word_limit(self):
         self.assertEqual(lab.compact("a"*160), "a"*160)
         self.assertEqual(lab.compact("a"*150+" wavelengths"), "a"*150+"…")
+
+    def test_recovery(self):
+        delivered, expired, duplicates = lab.recover(30)
+        self.assertEqual(expired, [0])
+        self.assertEqual(delivered[5], 30)
+        self.assertEqual(duplicates, 1)
+        self.assertEqual(lab.recover(0, False)[2], 0)
+        self.assertFalse(lab.recover(120)[0])
+
+    def test_expiry_during_retry(self):
+        for seconds in range(121):
+            delivered, expired, duplicates = lab.recover(seconds)
+            self.assertEqual(sorted([*delivered, *expired]), list(range(0,50,5)))
+            for sent, received in delivered.items():
+                self.assertGreaterEqual(received, max(seconds, sent))
+                self.assertLess(received - sent, 30)
+
+    def test_recover_command(self):
+        self.assertIn("9/10", lab.command("/lab recover", None))
+        for arg in ("-1", "121", "1 2", "²"):
+            self.assertIn("Use", lab.command("/lab recover "+arg, None))

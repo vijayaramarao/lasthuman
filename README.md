@@ -135,3 +135,8 @@ calculated, not slept. These are illustrative link parameters, not
 Meshtastic firmware, RF range predictions or measurements. /lab ask TEXT
 uses one virtual two-hop path with real model inference (no conversation
 memory), capped at 160 reply bytes. No USB access or radio sends.
+
+/lab recover [seconds] models a 0–120 second outage (default 30).
+Ten virtual messages arrive five seconds apart and expire after 30 seconds.
+The relay forwards one per second after recovery. The first receipt is lost,
+so a retry tests duplicate suppression. This does not queue real messages.
