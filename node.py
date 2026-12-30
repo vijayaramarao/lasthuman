@@ -4,6 +4,7 @@ import json
 import os
 from pathlib import Path
 from watch import Watch
+from console import Console
 import urllib.request
 import LXMF
 import RNS
@@ -38,7 +39,7 @@ def answer(message, allowed, model):
 
 def main():
     parser = argparse.ArgumentParser()
-    parser.add_argument("--allow", required=True, type=bytes.fromhex, action="append")
+    parser.add_argument("--allow", default=[], type=bytes.fromhex, action="append")
     parser.add_argument("--model")
     parser.add_argument("--port", type=int, default=8787)
     parser.add_argument("--config", help="Reticulum configuration directory")
@@ -62,16 +63,23 @@ def main():
     watch = Watch(network, local.hash.hex())
     server = watch.server(args.port)
 
+    def send(identity, body):
+        peer = RNS.Destination(identity, RNS.Destination.OUT, RNS.Destination.SINGLE,
+                               "lxmf", "delivery")
+        reply = LXMF.LXMessage(peer, local, body, desired_method=LXMF.LXMessage.DIRECT)
+        reply.register_delivery_callback(lambda _: watch.record("Delivered"))
+        reply.register_failed_callback(lambda _: watch.record("Failed"))
+        router.handle_outbound(reply)
+
+    console = Console(state, args.allow, send)
+    server.console = console
+
     def receive(message):
-        watch.record("Accepted" if message.signature_validated and message.source_hash in args.allow else "Rejected")
-        body = answer(message, args.allow, args.model)
-        if body:
-            peer = RNS.Destination(message.source.identity, RNS.Destination.OUT,
-                                   RNS.Destination.SINGLE, "lxmf", "delivery")
-            reply = LXMF.LXMessage(peer, local, body, desired_method=LXMF.LXMessage.DIRECT)
-            reply.register_delivery_callback(lambda _: watch.record("Delivered"))
-            reply.register_failed_callback(lambda _: watch.record("Failed"))
-            router.handle_outbound(reply)
+        allowed = console.allowed
+        watch.record("Accepted" if message.signature_validated and message.source_hash in allowed else "Rejected")
+        body = answer(message, allowed, args.model)
+        if body and message.source_hash in console.allowed:
+            send(message.source.identity, body)
 
     router.register_delivery_callback(receive)
     print("Last Human:", local.hash.hex(), flush=True)

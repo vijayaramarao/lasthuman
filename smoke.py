@@ -36,11 +36,21 @@ def run(root):
     http = port()
     url = f"http://127.0.0.1:{http}/"
     child = subprocess.Popen([sys.executable, str(Path(__file__).with_name("node.py").resolve()),
-                              "--port", str(http), "--allow", local.hash.hex(), "--config", str(root / "core")],
+                              "--port", str(http), "--config", str(root / "core")],
                              cwd=root, start_new_session=True)
     try:
         info = {}
         sent = False
+        queued = False
+
+        def submit(action, token=None):
+            data = dict(token=token or (root / ".state/operator").read_text(),
+                        action=action, peer=local.hash.hex(), body="Console test")
+            req = urllib.request.Request(url+"console", urllib.parse.urlencode(data).encode(),
+                                         {"Origin": url.rstrip("/")})
+            with urllib.request.urlopen(req, timeout=3) as res:
+                return res.read()
+
         for _ in range(70):
             time.sleep(0.2)
             if child.poll() is not None:
@@ -55,6 +65,12 @@ def run(root):
                 RNS.Transport.request_path(address)
                 router.announce(local.hash)
             if not sent and RNS.Transport.has_path(address):
+                try:
+                    submit("allow", "invalid")
+                    raise AssertionError("Bad token accepted")
+                except urllib.error.HTTPError as exc:
+                    assert exc.code == 403
+                assert b"Access list saved" in submit("allow")
                 peer = RNS.Destination(RNS.Identity.recall(address), RNS.Destination.OUT,
                                        RNS.Destination.SINGLE, "lxmf", "delivery")
                 router.announce(local.hash)
@@ -67,7 +83,15 @@ def run(root):
                 assert any(i["status"] for i in info["interfaces"])
                 with urllib.request.urlopen(url, timeout=2) as response:
                     assert b"Node activity" in response.read()
-                print("Signed round trip verified:", info["counts"])
+                if not queued:
+                    assert b"Message queued" in submit("send")
+                    queued = True
+                if len(received) < 2 or info["counts"]["Delivered"] < 2:
+                    continue
+                assert received[1].signature_validated and received[1].content == b"Console test"
+                assert b"Access list saved" in submit("remove")
+                assert b"Allow the peer first" in submit("send")
+                print("Signed round trip and console verified:", info["counts"])
                 return
         raise TimeoutError(f"info={info} sent={sent}, received={len(received)}")
     finally:

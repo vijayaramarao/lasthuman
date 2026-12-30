@@ -56,3 +56,13 @@ Do not expose this port publicly.
 
 Use a non-root account. Host networking permits LAN discovery and local
 Ollama access. Keep data/ private: it contains your persistent identity.
+
+### Operator console
+
+Omit --allow to start with no fixed peers. At /console, enter the token from
+.state/operator (Docker: data/.state/operator) to allow or remove an LXMF
+address or send a message. Keep this token private. CLI peers cannot be
+removed via the browser. Allowed peer addresses are visible to local users.
+Wait for a peer announcement before sending. Queued is not a receipt.
+The console does not store a transcript. Use an SSH tunnel with the same
+local port for remote access, not a public reverse proxy.

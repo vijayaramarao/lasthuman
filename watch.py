@@ -34,18 +34,22 @@ class Watch:
             def log_message(self, *args):
                 pass
 
+            def do_POST(self):
+                self.server.console.handle(self)
+
             def do_GET(self):
                 if self.headers.get("Host") not in (
                         f"127.0.0.1:{self.server.server_port}", f"localhost:{self.server.server_port}"):
                     return self.send_error(403)
-                if self.path not in ("/", "/status"):
+                console = self.path.partition("?")[0] == "/console"
+                if not console and self.path not in ("/", "/status"):
                     return self.send_error(404)
                 try:
                     data = self.server.watch.snapshot()
                 except Exception:
                     return self.send_error(503, "Reticulum statistics unavailable")
-                html = self.path == "/"
-                body = (render(data) if html else json.dumps(data)).encode()
+                html = self.path != "/status"
+                body = self.server.console.page(self.path).encode() if console else (render(data) if html else json.dumps(data)).encode()
                 self.send_response(200)
                 self.send_header("Content-Type", ("text/html" if html else "application/json") + "; charset=utf-8")
                 self.send_header("Content-Security-Policy", "default-src 'none'; style-src 'unsafe-inline'; frame-ancestors 'none'")
@@ -74,7 +78,7 @@ main{{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:
 section,pre{{background:#202421;padding:18px}}strong{{display:block;font-size:2rem}}
 table{{width:100%;text-align:left;overflow-wrap:anywhere}}td,th{{padding:9px 2px;border-bottom:1px solid #454942}}
 </style><header>LAST HUMAN / WATCH · LOCAL · 5s REFRESH</header>
-<h1>Node activity</h1><code>{escape(data['address'])}</code>
+<a style="color:#ff843f" href="/console">Peer console</a><h1>Node activity</h1><code>{escape(data['address'])}</code>
 <main>{cards}</main><h2>Interfaces</h2>{data['paths']} known paths
 <table><tr><th>Link</th><th>State</th><th>RX bytes</th><th>TX bytes</th></tr>
 {rows or '<tr><td colspan="4">No interfaces configured</td></tr>'}</table>
