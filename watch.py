@@ -1,0 +1,81 @@
+"""Loopback-only, read-only operational dashboard."""
+from collections import Counter, deque
+from html import escape
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+import json
+import threading
+import time
+
+
+class Watch:
+    def __init__(self, network, address):
+        self.network = network
+        self.address = address
+        self.lock = threading.Lock()
+        self.counts = Counter()
+        self.events = deque(maxlen=20)
+
+    def record(self, event):
+        with self.lock:
+            self.counts[event] += 1
+            self.events.appendleft(time.strftime("%H:%M:%S UTC", time.gmtime()) + "   " + event)
+
+    def snapshot(self):
+        stats = self.network.get_interface_stats()
+        interfaces = [{k: row[k] for k in ("name", "status", "rxb", "txb")}
+                      for row in stats["interfaces"]]
+        paths = len(self.network.get_path_table())
+        with self.lock:
+            return dict(address=self.address, paths=paths, interfaces=interfaces,
+                        counts=dict(self.counts), events=list(self.events))
+
+    def server(self, port):
+        class Handler(BaseHTTPRequestHandler):
+            def log_message(self, *args):
+                pass
+
+            def do_GET(self):
+                if self.headers.get("Host") not in (
+                        f"127.0.0.1:{self.server.server_port}", f"localhost:{self.server.server_port}"):
+                    return self.send_error(403)
+                if self.path not in ("/", "/status"):
+                    return self.send_error(404)
+                try:
+                    data = self.server.watch.snapshot()
+                except Exception:
+                    return self.send_error(503, "Reticulum statistics unavailable")
+                html = self.path == "/"
+                body = (render(data) if html else json.dumps(data)).encode()
+                self.send_response(200)
+                self.send_header("Content-Type", ("text/html" if html else "application/json") + "; charset=utf-8")
+                self.send_header("Content-Security-Policy", "default-src 'none'; style-src 'unsafe-inline'; frame-ancestors 'none'")
+                self.send_header("Cache-Control", "no-store")
+                self.send_header("Content-Length", str(len(body)))
+                self.end_headers()
+                self.wfile.write(body)
+
+        server = ThreadingHTTPServer(("127.0.0.1", port), Handler)
+        server.watch = self
+        return server
+
+
+def render(data):
+    rows = "".join(f"<tr><td>{escape(i['name'])}</td><td>{'Up' if i['status'] else 'Down'}</td>"
+                   f"<td>{i['rxb']:,}</td><td>{i['txb']:,}</td></tr>" for i in data["interfaces"])
+    cards = "".join(f"<section>{key}<strong>{data['counts'].get(key,0)}</strong></section>"
+                    for key in ("Accepted", "Rejected", "Delivered", "Failed"))
+    events = escape("\n".join(data["events"]) or "Waiting for activity")
+    return f"""<!doctype html><html lang="en"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1"><meta http-equiv="refresh" content="5">
+<title>Last Human / Watch</title><style>
+body{{background:#121412;color:#f4f1e7;margin:6vh auto;padding:0 5%;max-width:900px;font:16px system-ui}}
+header,strong{{color:#ff843f}}header,code,pre{{font:14px monospace;line-height:1.8;overflow-wrap:anywhere}}
+main{{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;margin:2rem 0}}
+section,pre{{background:#202421;padding:18px}}strong{{display:block;font-size:2rem}}
+table{{width:100%;text-align:left;overflow-wrap:anywhere}}td,th{{padding:9px 2px;border-bottom:1px solid #454942}}
+</style><header>LAST HUMAN / WATCH · LOCAL · 5s REFRESH</header>
+<h1>Node activity</h1><code>{escape(data['address'])}</code>
+<main>{cards}</main><h2>Interfaces</h2>{data['paths']} known paths
+<table><tr><th>Link</th><th>State</th><th>RX bytes</th><th>TX bytes</th></tr>
+{rows or '<tr><td colspan="4">No interfaces configured</td></tr>'}</table>
+<h2>Recent events</h2><pre>{events}</pre></html>"""

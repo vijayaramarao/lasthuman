@@ -1,7 +1,7 @@
 # Last Human · lasthuman.co
 [Website](https://lasthuman.co) · [Backlog](https://github.com/vijayaramarao/lasthuman/issues) · [Milestones](https://github.com/vijayaramarao/lasthuman/milestones)
 
-**Prototype:** Core and Intelligence share `node.py`. The remaining modules are planned.
+**Prototype:** Core and Intelligence share `node.py`. Watch runs alongside Core. The other seven modules are planned.
 
 Open-source tools for when the internet goes away.
 
@@ -35,3 +35,24 @@ Before each release: compare maintained upstream tools, check names and licences
     .venv/bin/python node.py --allow YOUR_SIDEBAND_LXMF_ADDRESS
 
 Replace the placeholder with 32 hex digits. The node announces on configured Reticulum interfaces; use a LAN-only configuration for private tests. Keep .state private and run from the same directory each time. Send /ping to the printed address. Add --model NAME for an already installed local Ollama model (disable cloud features). Do not point two automated responders at each other. Tests simulate transport, identity lookup and Ollama. Open site/index.html directly to preview the site.
+
+## Core + Watch (Linux)
+
+Run `./install.sh` to set up dependencies and test two temporary local nodes.
+The test uses lower announcement costs only on TCP loopback. Normal first
+announcements can take longer. Start Core as described above. Use
+`--config DIR` for a separate Reticulum directory and `--port PORT` to
+change the dashboard port. Open http://127.0.0.1:8787 on the node.
+The dashboard and /status JSON are read-only and accessible to local users.
+They show known path count (not live peers), interface bytes and session
+counts. Only the last 20 event types and times are retained by Watch, in RAM.
+Do not expose this port publicly.
+
+### Docker on Linux
+
+    docker build -t lh-core .
+    mkdir -p -m 700 data
+    docker run --rm --network host --user "$(id -u):$(id -g)" -v "$PWD/data:/data" lh-core --allow YOUR_SIDEBAND_LXMF_ADDRESS
+
+Use a non-root account. Host networking permits LAN discovery and local
+Ollama access. Keep data/ private: it contains your persistent identity.

@@ -1,0 +1,85 @@
+"""Exercise two real RNS stacks using only local TCP and temporary identities."""
+import json
+from pathlib import Path
+import socket
+import subprocess
+import sys
+import tempfile
+import time
+import urllib.request
+
+import LXMF
+import RNS
+
+
+def port():
+    with socket.socket() as sock:
+        sock.bind(("127.0.0.1", 0))
+        return sock.getsockname()[1]
+
+
+def config(path, interface):
+    path.mkdir()
+    (path / "config").write_text("[reticulum]\nshare_instance = No\nmax_workers = 1\n[stamps]\ndestination_value = 5\ndestination_cost = 5\npr_value = 5\npr_cost = 5\n[logging]\nloglevel = 3\n[interfaces]\n"
+                                 "[[Loopback]]\nenabled = Yes\n" + interface)
+
+
+def run(root):
+    link = port()
+    config(root / "peer", f"type = TCPServerInterface\nlisten_ip = 127.0.0.1\nlisten_port = {link}\n")
+    config(root / "core", f"type = TCPClientInterface\ntarget_host = 127.0.0.1\ntarget_port = {link}\n")
+    network = RNS.Reticulum(configdir=str(root / "peer"))
+    router = LXMF.LXMRouter(storagepath=str(root))
+    local = router.register_delivery_identity(RNS.Identity())
+    received = []
+    router.register_delivery_callback(lambda msg: received.append(msg))
+    http = port()
+    url = f"http://127.0.0.1:{http}/"
+    child = subprocess.Popen([sys.executable, str(Path(__file__).with_name("node.py").resolve()),
+                              "--port", str(http), "--allow", local.hash.hex(), "--config", str(root / "core")],
+                             cwd=root, start_new_session=True)
+    try:
+        info = {}
+        sent = False
+        for _ in range(70):
+            time.sleep(0.2)
+            if child.poll() is not None:
+                raise RuntimeError("Node stopped")
+            try:
+                with urllib.request.urlopen(url + "status", timeout=2) as response:
+                    info = json.load(response)
+            except urllib.error.URLError:
+                continue
+            address = bytes.fromhex(info["address"])
+            if _ in (4, 20, 40):
+                RNS.Transport.request_path(address)
+                router.announce(local.hash)
+            if not sent and RNS.Transport.has_path(address):
+                peer = RNS.Destination(RNS.Identity.recall(address), RNS.Destination.OUT,
+                                       RNS.Destination.SINGLE, "lxmf", "delivery")
+                router.announce(local.hash)
+                router.handle_outbound(LXMF.LXMessage(peer, local, "/ping", desired_method=LXMF.LXMessage.DIRECT))
+                sent = True
+            if received and info["counts"].get("Delivered"):
+                assert received[0].signature_validated and received[0].source_hash == address
+                assert received[0].content == b"Last Human online."
+                assert info["counts"]["Accepted"] == 1
+                assert any(i["status"] for i in info["interfaces"])
+                with urllib.request.urlopen(url, timeout=2) as response:
+                    assert b"Node activity" in response.read()
+                print("Signed round trip verified:", info["counts"])
+                return
+        raise TimeoutError(f"info={info} sent={sent}, received={len(received)}")
+    finally:
+        if child.poll() is None:
+            child.terminate()
+        try:
+            child.wait(timeout=5)
+        except subprocess.TimeoutExpired:
+            child.kill()
+            child.wait()
+
+
+if __name__ == "__main__":
+    with tempfile.TemporaryDirectory() as folder:
+        run(Path(folder))
