@@ -151,3 +151,11 @@ Entries expire one hour after the signed send time. Keep clocks accurate.
 The local plaintext database stores peer address, timestamp and status;
 expired records are purged on next board access. Clearing retains the
 timestamp until expiry to reject older updates.
+
+### LH Home
+
+Approved peers can send /home for host CPU temperature, available RAM,
+Core volume space and power, /home power for AC and battery, or /home network
+for eth0 status and cached IPv4 neighbour count (not live devices).
+Linux sensors only; missing readings show unknown. No Home Assistant,
+network scans, device names, device control or Docker socket required.

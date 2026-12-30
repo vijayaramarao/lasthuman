@@ -2,6 +2,7 @@
 import argparse
 import drop
 import lab
+import home
 import rescue
 from fieldnotes import search
 import http.client
@@ -21,7 +22,7 @@ import RNS
 
 START = time.monotonic()
 BUSY = threading.Lock()
-HELP = "/ping /rescue /lab /radio /status /storage /network /uptime /help /ask <question> /forget /drop /files /library /find <words>"
+HELP = "/ping /home /rescue /lab /radio /status /storage /network /uptime /help /ask <question> /forget /drop /files /library /find <words>"
 
 
 class Memory:
@@ -85,6 +86,8 @@ def answer(message, allowed, model, watch=None, memory=None):
             BUSY.release()
     if prompt == "/lab" or prompt.startswith("/lab "):
         return lab.command(prompt, lambda q: infer("Reply in one sentence under 18 words: " + q, model, None, message.source_hash) if model else "AI disabled.")
+    if prompt == "/home" or prompt.startswith("/home "):
+        return home.summary(prompt)
     if prompt == "/radio":
         return radio_status()
     if prompt == "/ping":
