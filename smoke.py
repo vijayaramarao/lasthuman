@@ -26,6 +26,10 @@ def config(path, interface):
 
 
 def run(root):
+    git_head = None
+    if os.getenv("LH_TEST_GIT"):
+        from git_demo import build
+        git_head = build(root/"bundles")
     link = port()
     config(root / "peer", f"type = TCPServerInterface\nlisten_ip = 127.0.0.1\nlisten_port = {link}\n")
     config(root / "core", f"type = TCPClientInterface\ntarget_host = 127.0.0.1\ntarget_port = {link}\n")
@@ -113,6 +117,30 @@ def run(root):
                     continue
                 assert received[3].signature_validated
                 assert received[3].fields[field] == [["sample.bin", payload]]
+                if git_head:
+                    if stage in (2, 3):
+                        if stage == 3 and len(received) < 5:
+                            continue
+                        name = "demo" if stage == 2 else "update"
+                        router.handle_outbound(LXMF.LXMessage(peer, local, "/git get "+name,
+                            desired_method=LXMF.LXMessage.DIRECT))
+                        stage += 1
+                        continue
+                    if len(received) < 6:
+                        continue
+                    for msg, name in zip(received[4:], ("demo.bundle", "update.bundle")):
+                        assert msg.signature_validated and msg.source_hash == address
+                        data = msg.fields[field][0][1]
+                        assert data == (root/"bundles"/name).read_bytes()
+                        (root/name).write_bytes(data)
+                    subprocess.run(["git","clone","-qb","main","demo.bundle","copy"],cwd=root,check=True)
+                    def git(*args):
+                        return subprocess.check_output(["git",*args],cwd=root/"copy").strip()
+                    git("bundle","verify","../update.bundle")
+                    git("fetch","-q","../update.bundle","main")
+                    git("merge","--ff-only","FETCH_HEAD")
+                    assert git("rev-parse","HEAD") == git_head
+                    print("Git heads match",git_head.decode())
                 assert b"Access list saved" in submit("remove")
                 assert b"Allow the peer first" in submit("send")
                 print("Signed round trip and console verified:", info["counts"])

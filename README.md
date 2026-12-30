@@ -3,7 +3,7 @@
 
 [Website](https://lasthuman.co) · [Backlog](https://github.com/vijayaramarao/lasthuman/issues) · [Milestones](https://github.com/vijayaramarao/lasthuman/milestones)
 
-**Prototype:** Core and Intelligence share `node.py`. Watch runs alongside Core. Library includes basic field note search. Drop supports small attachments. The remaining five modules are planned.
+**Prototype:** Core and Intelligence share `node.py`. Watch runs alongside Core. Library includes basic field note search. Drop supports small attachments. The development branch also includes Bridge, Lab, Rescue, Home and Git prototypes.
 
 Tools for when the internet goes away.
 
@@ -159,3 +159,21 @@ Core volume space and power, /home power for AC and battery, or /home network
 for eth0 status and cached IPv4 neighbour count (not live devices).
 Linux sensors only; missing readings show unknown. No Home Assistant,
 network scans, device names, device control or Docker socket required.
+
+### LH Git (read-only)
+
+Run python3 git_demo.py data/bundles for Docker (bundles for native) to
+generate a synthetic repository and one incremental update. All approved
+peers can request every staged bundle. Do not stage private history.
+Use /git list, /git get demo and /git get update. Save both files together.
+On a trusted machine with Git:
+
+    git clone -b main demo.bundle copy
+    cd copy
+    git bundle verify ../update.bundle
+    git fetch ../update.bundle main
+    git merge --ff-only FETCH_HEAD
+
+For custom bundles use lowercase names like project.bundle and keep each
+under 256 KiB. Core never executes Git or accepts remote pushes. Run
+LH_TEST_GIT=1 .venv/bin/python smoke.py to exercise the complete transfer.

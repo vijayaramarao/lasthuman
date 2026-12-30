@@ -3,6 +3,7 @@ import argparse
 import drop
 import lab
 import home
+import lhgit
 import rescue
 from fieldnotes import search
 import http.client
@@ -22,7 +23,7 @@ import RNS
 
 START = time.monotonic()
 BUSY = threading.Lock()
-HELP = "/ping /home /rescue /lab /radio /status /storage /network /uptime /help /ask <question> /forget /drop /files /library /find <words>"
+HELP = "/ping /git /home /rescue /lab /radio /status /storage /network /uptime /help /ask <question> /forget /drop /files /library /find <words>"
 
 
 class Memory:
@@ -175,6 +176,8 @@ def main():
         allowed = console.allowed
         watch.record("Accepted" if message.signature_validated and message.source_hash in allowed else "Rejected")
         result = drop.handle(message, allowed, state / "drop.sqlite")
+        if result is None:
+            result = lhgit.handle(message, allowed)
         if result is None:
             board = rescue.handle(message, allowed, state / "rescue.sqlite")
             if board:
