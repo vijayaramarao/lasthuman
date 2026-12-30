@@ -1,11 +1,13 @@
 # Last Human · lasthuman.co
+**v0.1.0-alpha** · [Start here: Linux installation and field tests](ALPHA.md)
+
 [Website](https://lasthuman.co) · [Backlog](https://github.com/vijayaramarao/lasthuman/issues) · [Milestones](https://github.com/vijayaramarao/lasthuman/milestones)
 
 **Prototype:** Core and Intelligence share `node.py`. Watch runs alongside Core. Library includes basic field note search. Drop supports small attachments. The remaining five modules are planned.
 
-Open-source tools for when the internet goes away.
+Tools for when the internet goes away.
 
-Independent projects built on Reticulum. The site distributes software and documentation; it is never required for local operation. Start with one repository and independently runnable tools. Working names only.
+Independent projects built on Reticulum. The website is not required for local operation. Start with one repository and independently runnable tools. Working names only.
 
 ## 01 — A useful answer offline
 - LH Intelligence: allowlisted LXMF messages from Sideband to a local Ollama model. Bound reply length; no shell access.
