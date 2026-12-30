@@ -1,6 +1,7 @@
 """Last Human: private LXMF responder."""
 import argparse
 import drop
+import lab
 from fieldnotes import search
 import http.client
 import socket
@@ -19,7 +20,7 @@ import RNS
 
 START = time.monotonic()
 BUSY = threading.Lock()
-HELP = "/ping /radio /status /storage /network /uptime /help /ask <question> /forget /drop /files /library /find <words>"
+HELP = "/ping /lab /radio /status /storage /network /uptime /help /ask <question> /forget /drop /files /library /find <words>"
 
 
 class Memory:
@@ -81,6 +82,8 @@ def answer(message, allowed, model, watch=None, memory=None):
             return "Core chat context cleared."
         finally:
             BUSY.release()
+    if prompt == "/lab" or prompt.startswith("/lab "):
+        return lab.command(prompt, lambda q: infer(q, model, None, message.source_hash) if model else "AI disabled.")
     if prompt == "/radio":
         return radio_status()
     if prompt == "/ping":
@@ -105,15 +108,19 @@ def answer(message, allowed, model, watch=None, memory=None):
         return HELP
     if not prompt or not model:
         return HELP if model else "AI disabled. " + HELP
+    return infer(prompt, model, memory, message.source_hash)
+
+
+def infer(prompt, model, memory, peer):
     if not BUSY.acquire(blocking=False):
         return "AI busy. Try again shortly."
     try:
         remember = memory is not None and model.startswith("unix:")
-        history = memory.history(message.source_hash) if remember else []
+        history = memory.history(peer) if remember else []
         result = generate(prompt, model, history) if history else generate(prompt, model)
         reply = result.encode()[:320].decode(errors="ignore")
         if remember and reply:
-            memory.save(message.source_hash, prompt, reply)
+            memory.save(peer, prompt, reply)
         return reply or "No answer."
     except (OSError, ValueError, KeyError, AttributeError, IndexError, TypeError, http.client.HTTPException):
         return "Local model unavailable."

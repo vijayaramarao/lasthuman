@@ -1,0 +1,57 @@
+"""Deterministic application-level link simulation. No radio or network I/O."""
+from random import Random
+from statistics import mean
+
+# Each hop: probability of losing one attempt, base delay in ms.
+ROUTES = {
+    "clear": [(0, 100)],
+    "weak": [(0.45, 350)],
+    "relay": [(0.1, 200), (0.2, 400)],
+    "slow": [(0, 2000)],
+    "outage": [(1, 100)],
+}
+HELP = "Simulation only: /lab clear | weak | relay | slow | outage. /lab ask <question> tests a virtual relay with local AI."
+
+
+def trial(profile, respond, seed=42, count=20):
+    hops = ROUTES[profile]
+    rng = Random(seed)
+    delays = []
+    retries = 0
+    replies = []
+    for _ in range(count):
+        elapsed = 0
+        for index, (loss, delay) in enumerate(hops + hops[::-1]):
+            if index == len(hops):
+                reply = respond()
+            for attempt in range(3):
+                retries += int(attempt > 0)
+                elapsed += delay + rng.randrange(51)
+                if rng.random() >= loss:
+                    break
+                elapsed += 500
+            else:
+                break
+        else:
+            delays.append(elapsed)
+            replies.append(reply)
+    return delays, retries, replies
+
+
+def command(prompt, ask):
+    arg = prompt.partition(" ")[2].strip()
+    if arg.startswith("ask "):
+        question = arg[4:].strip()
+        if len(question.encode()) > 155:
+            return "Simulation: limit the question to 155 bytes."
+        _, _, replies = trial("relay", lambda: ask(question), count=1)
+        if not replies:
+            return "Simulation: reply lost."
+        return "Simulated relay: " + replies[0].encode()[:160].decode(errors="ignore")
+    if arg not in ROUTES:
+        return HELP
+    delays, retries, _ = trial(arg, lambda: "pong")
+    latency = f"{mean(delays):.0f} ms" if delays else "n/a"
+    return (f"Simulation: {arg}, {len(ROUTES[arg])+1} nodes. "
+            f"{len(delays)}/20 round trips, {retries} retries. "
+            f"Mean successful RTT: {latency}. No RF measurements.")

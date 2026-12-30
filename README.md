@@ -125,3 +125,13 @@ keys, device identifiers or message content go into the summary.
 Run bridge_check.py with meshtastic==2.7.11 installed for synthetic
 packet tests. simulate.py runs separate command fixtures, not a live
 gateway. No radio identity authorisation or over-air replies yet.
+
+### LH Lab
+
+Send /lab clear, /lab weak, /lab slow, /lab relay or /lab outage via
+Sideband. Each repeats 20 virtual round trips with seed 42, up to three
+attempts per hop, 500 ms loss timeout and 0–50 ms jitter. Delays are
+calculated, not slept. These are illustrative link parameters, not
+Meshtastic firmware, RF range predictions or measurements. /lab ask TEXT
+uses one virtual two-hop path with real model inference (no conversation
+memory), capped at 160 reply bytes. No USB access or radio sends.
