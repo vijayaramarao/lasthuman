@@ -1,5 +1,6 @@
 """Last Human: private LXMF responder."""
 import argparse
+from fieldnotes import search
 import http.client
 import socket
 import shutil
@@ -17,14 +18,29 @@ import RNS
 
 START = time.monotonic()
 BUSY = threading.Lock()
-HELP = "/ping /status /storage /network /uptime /help /ask <question>"
+HELP = "/ping /status /storage /network /uptime /help /ask <question> /forget /library /find <words>"
 
 
-def generate(prompt, model):
+class Memory:
+    def __init__(self):
+        self.sessions = {}
+
+    def history(self, peer):
+        now = time.monotonic()
+        self.sessions = {p: v for p, v in self.sessions.items() if now - v[0] < 900}
+        return self.sessions.get(peer, (0, []))[1]
+
+    def save(self, peer, prompt, reply):
+        turns = self.history(peer) + [dict(role="user", content=prompt),
+                                      dict(role="assistant", content=reply)]
+        self.sessions[peer] = (time.monotonic(), turns[-4:])
+
+
+def generate(prompt, model, history=()):
     if model.startswith("unix:"):
         payload = dict(messages=[
             dict(role="system", content="Answer briefly in under 45 words. You have no tools or live data."),
-            dict(role="user", content=prompt)], max_tokens=80, temperature=0.2)
+            *history, dict(role="user", content=prompt)], max_tokens=80, temperature=0.2)
         conn = http.client.HTTPConnection("localhost", timeout=90)
         try:
             conn.sock = socket.socket(socket.AF_UNIX)
@@ -47,12 +63,23 @@ def generate(prompt, model):
         return json.load(response)["response"].strip()
 
 
-def answer(message, allowed, model, watch=None):
+def answer(message, allowed, model, watch=None, memory=None):
     if not message.signature_validated or message.source_hash not in allowed:
         return None
     if len(message.content) > 1024:
         return "Limit: 1024 bytes."
     prompt = message.content.decode(errors="replace").strip()
+    if prompt == "/library" or prompt == "/find" or prompt.startswith("/find "):
+        return search(prompt.partition(" ")[2])
+    if prompt == "/forget":
+        if not BUSY.acquire(blocking=False):
+            return "AI busy. Retry /forget shortly."
+        try:
+            if memory:
+                memory.sessions.pop(message.source_hash, None)
+            return "Core chat context cleared."
+        finally:
+            BUSY.release()
     if prompt == "/ping":
         return "Last Human online."
     if prompt == "/uptime":
@@ -78,8 +105,13 @@ def answer(message, allowed, model, watch=None):
     if not BUSY.acquire(blocking=False):
         return "AI busy. Try again shortly."
     try:
-        result = generate(prompt, model)
-        return result.encode()[:320].decode(errors="ignore") or "No answer."
+        remember = memory is not None and model.startswith("unix:")
+        history = memory.history(message.source_hash) if remember else []
+        result = generate(prompt, model, history) if history else generate(prompt, model)
+        reply = result.encode()[:320].decode(errors="ignore")
+        if remember and reply:
+            memory.save(message.source_hash, prompt, reply)
+        return reply or "No answer."
     except (OSError, ValueError, KeyError, AttributeError, IndexError, TypeError, http.client.HTTPException):
         return "Local model unavailable."
     finally:
@@ -123,10 +155,12 @@ def main():
     console = Console(state, args.allow, send)
     server.console = console
 
+    memory = Memory()
+
     def receive(message):
         allowed = console.allowed
         watch.record("Accepted" if message.signature_validated and message.source_hash in allowed else "Rejected")
-        body = answer(message, allowed, args.model, watch)
+        body = answer(message, allowed, args.model, watch, memory)
         if body and message.source_hash in console.allowed:
             send(message.source.identity, body)
 

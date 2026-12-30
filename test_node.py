@@ -49,3 +49,35 @@ class Messages(unittest.TestCase):
         self.msg.content = b"/ask hello"
         self.assertEqual(node.answer(self.msg, self.allowed, "test"), "ok")
         generate.assert_called_once_with("hello", "test")
+
+    @patch("node.generate", return_value="Blue")
+    def test_memory(self, generate):
+        memory = node.Memory()
+        def ask(text):
+            self.msg.content = text.encode()
+            return node.answer(self.msg, self.allowed, "unix:test", memory=memory)
+        ask("sky colour?")
+        self.assertFalse(memory.history(b"other"))
+        ask("why?")
+        self.assertEqual(generate.call_args.args[2][0]["content"], "sky colour?")
+        ask("again")
+        self.assertEqual(len(memory.history(self.msg.source_hash)), 4)
+        ask("/forget")
+        self.assertFalse(memory.history(self.msg.source_hash))
+        ask("new question")
+        with patch("node.time.monotonic", return_value=10**12):
+            self.assertFalse(memory.history(self.msg.source_hash))
+
+    def test_library(self):
+        self.msg.content = b"/find wifi"
+        self.assertIn("router", node.answer(self.msg, self.allowed, None))
+        self.assertIsNone(node.answer(self.msg, [], None))
+        import tempfile
+        from pathlib import Path
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            (root / "test.md").write_text("Battery checklist")
+            (root / "private").write_text("secret")
+            (root / "link.txt").symlink_to(root / "private")
+            self.assertIn("test.md", node.search("checklist", root))
+            self.assertNotIn("secret", node.search("secret", root))

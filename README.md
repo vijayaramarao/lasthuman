@@ -77,3 +77,15 @@ bound via --host /ipc/ai.sock and a private shared directory mounted at
 /ipc on the server and /data/ai on Core. The inference container needs no
 network. Set LH_TEST_MODEL to the unix: URI when running smoke.py to test
 real inference instead of ping. Models are not bundled.
+
+### Follow-ups and field notes
+
+The Unix socket backend uses the last two AI exchanges per signed address
+in RAM. Context expires after 15 idle minutes (pruned on next lookup).
+Use /forget to clear your context immediately. Restarting clears all context.
+This does not delete messages on the phone.
+
+Use /library or /find power. All allowed peers may search the four bundled
+guides and any .txt or .md notes in library/ (Docker: data/library/).
+Only put shared material there. Search returns a matching line, capped at
+320 bytes, from the first 64 KiB per note and up to 100 directory entries.
