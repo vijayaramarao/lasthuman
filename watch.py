@@ -26,7 +26,7 @@ class Watch:
                       for row in stats["interfaces"]]
         paths = len(self.network.get_path_table())
         with self.lock:
-            return dict(address=self.address, paths=paths, interfaces=interfaces,
+            return dict(radio=radio_status(), address=self.address, paths=paths, interfaces=interfaces,
                         counts=dict(self.counts), events=list(self.events))
 
     def server(self, port):
@@ -82,4 +82,18 @@ table{{width:100%;text-align:left;overflow-wrap:anywhere}}td,th{{padding:9px 2px
 <main>{cards}</main><h2>Interfaces</h2>{data['paths']} known paths
 <table><tr><th>Link</th><th>State</th><th>RX bytes</th><th>TX bytes</th></tr>
 {rows or '<tr><td colspan="4">No interfaces configured</td></tr>'}</table>
-<h2>Recent events</h2><pre>{events}</pre></html>"""
+<h2>Radio · USB monitor</h2><p>{escape(data["radio"])}</p><h2>Recent events</h2><pre>{events}</pre></html>"""
+
+
+def radio_status():
+    try:
+        with open("radio/status.json") as stream:
+            data = json.load(stream)
+        if not data["ready"] or not 0 <= time.time()-data["updated"] < 12:
+            return "Radio observer offline or starting."
+        signal = f" Last RSSI {data['last_rssi']} dBm." if "last_rssi" in data else ""
+        return (f"Meshtastic {data['firmware']} · {data['region']} {data['modem_preset']}. "
+                f"Cached: {data['cached']}. Heard (15 min): {data['heard_15m']}. "
+                f"RX packets: {data['packets']}." + signal)
+    except (OSError, ValueError, KeyError, TypeError):
+        return "Radio observer unavailable."

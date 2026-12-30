@@ -104,3 +104,24 @@ does not erase its files. Interrupted transfers require a fresh send.
 ## Licensing
 
 [Apache-2.0 code, CC BY 4.0 documentation, brand exclusions and third-party terms](LICENSING.md).
+
+### Optional LH Bridge prototype (Linux USB)
+
+Observe Meshtastic metadata in Watch or send /radio from an approved
+Sideband address. The observer requests configuration locally; it never
+submits a radio packet or changes settings. The radio can still transmit
+autonomously. Cached nodes are not evidence of recent reception. RX counts
+are session totals for non-MQTT remote packets reporting negative RSSI;
+the 15-minute count is distinct origin IDs, possibly relayed.
+
+    mkdir -p data/radio
+    docker build -f Bridge.Dockerfile -t lh-bridge .
+    device=/dev/ttyACM0
+    docker run --rm --network none --device "$device:/dev/radio:rw" --user "$(id -u):$(id -g)" --group-add "$(stat -c %g "$device")" --cap-drop ALL --read-only -v "$PWD/data/radio:/out" lh-bridge
+
+Use the correct serial device and close other serial clients first.
+Core expects radio/status.json under its working directory. No channel
+keys, device identifiers or message content go into the summary.
+Run bridge_check.py with meshtastic==2.7.11 installed for synthetic
+packet tests. simulate.py runs separate command fixtures, not a live
+gateway. No radio identity authorisation or over-air replies yet.

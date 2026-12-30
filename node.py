@@ -10,7 +10,7 @@ import threading
 import json
 import os
 from pathlib import Path
-from watch import Watch
+from watch import Watch, radio_status
 from console import Console
 import urllib.request
 import LXMF
@@ -19,7 +19,7 @@ import RNS
 
 START = time.monotonic()
 BUSY = threading.Lock()
-HELP = "/ping /status /storage /network /uptime /help /ask <question> /forget /drop /files /library /find <words>"
+HELP = "/ping /radio /status /storage /network /uptime /help /ask <question> /forget /drop /files /library /find <words>"
 
 
 class Memory:
@@ -81,6 +81,8 @@ def answer(message, allowed, model, watch=None, memory=None):
             return "Core chat context cleared."
         finally:
             BUSY.release()
+    if prompt == "/radio":
+        return radio_status()
     if prompt == "/ping":
         return "Last Human online."
     if prompt == "/uptime":
