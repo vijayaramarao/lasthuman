@@ -2,6 +2,7 @@
 import argparse
 import drop
 import lab
+import rescue
 from fieldnotes import search
 import http.client
 import socket
@@ -20,7 +21,7 @@ import RNS
 
 START = time.monotonic()
 BUSY = threading.Lock()
-HELP = "/ping /lab /radio /status /storage /network /uptime /help /ask <question> /forget /drop /files /library /find <words>"
+HELP = "/ping /rescue /lab /radio /status /storage /network /uptime /help /ask <question> /forget /drop /files /library /find <words>"
 
 
 class Memory:
@@ -171,6 +172,10 @@ def main():
         allowed = console.allowed
         watch.record("Accepted" if message.signature_validated and message.source_hash in allowed else "Rejected")
         result = drop.handle(message, allowed, state / "drop.sqlite")
+        if result is None:
+            board = rescue.handle(message, allowed, state / "rescue.sqlite")
+            if board:
+                result = board, {}
         if result is None:
             result = answer(message, allowed, args.model, watch, memory), {}
         body, fields = result

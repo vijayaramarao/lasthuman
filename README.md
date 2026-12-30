@@ -140,3 +140,14 @@ memory), capped at 160 reply bytes. No USB access or radio sends.
 Ten virtual messages arrive five seconds apart and expire after 30 seconds.
 The relay forwards one per second after recovery. The first receipt is lost,
 so a retry tests duplicate suppression. This does not queue real messages.
+
+### LH Rescue (check-ins only)
+
+Send /rescue safe or /rescue need to share a status with all approved
+peers. /rescue list shows up to eight entries, help requests first.
+Use /rescue clear to remove your status. No notifications, location
+sharing, dispatch or emergency calls. In Australia call 000 for emergencies.
+Entries expire one hour after the signed send time. Keep clocks accurate.
+The local plaintext database stores peer address, timestamp and status;
+expired records are purged on next board access. Clearing retains the
+timestamp until expiry to reject older updates.
