@@ -34,3 +34,18 @@ class Messages(unittest.TestCase):
         self.assertEqual(len(node.answer(self.msg, self.allowed, "test").encode()), 320)
         generate.side_effect = TimeoutError()
         self.assertEqual(node.answer(self.msg, self.allowed, "test"), "Local model unavailable.")
+
+    @patch("node.generate", return_value="ok")
+    def test_commands(self, generate):
+        from unittest.mock import Mock
+        watch = Mock()
+        watch.snapshot.return_value = dict(interfaces=[dict(status=True)], paths=2)
+        for cmd, expected in [("/help", "/ask"), ("/status", "online"),
+                              ("/network", "paths: 2"), ("/storage", "GiB"),
+                              ("/uptime", "seconds"), ("/unknown", "/help")]:
+            self.msg.content = cmd.encode()
+            self.assertIn(expected, node.answer(self.msg, self.allowed, "test", watch))
+        generate.assert_not_called()
+        self.msg.content = b"/ask hello"
+        self.assertEqual(node.answer(self.msg, self.allowed, "test"), "ok")
+        generate.assert_called_once_with("hello", "test")

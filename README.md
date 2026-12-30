@@ -66,3 +66,14 @@ removed via the browser. Allowed peer addresses are visible to local users.
 Wait for a peer announcement before sending. Queued is not a receipt.
 The console does not store a transcript. Use an SSH tunnel with the same
 local port for remote access, not a public reverse proxy.
+
+### Commands and offline inference
+
+Allowed peers can send /help, /ping, /status, /uptime (Core process),
+/storage (Core volume), /network or /ask followed by a question.
+Plain text also invokes the model. No history, shell commands or tool access.
+For llama.cpp use --model unix:/data/ai/ai.sock with a local llama-server
+bound via --host /ipc/ai.sock and a private shared directory mounted at
+/ipc on the server and /data/ai on Core. The inference container needs no
+network. Set LH_TEST_MODEL to the unix: URI when running smoke.py to test
+real inference instead of ping. Models are not bundled.

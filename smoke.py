@@ -1,5 +1,6 @@
 """Exercise two real RNS stacks using only local TCP and temporary identities."""
 import json
+import os
 from pathlib import Path
 import socket
 import subprocess
@@ -35,8 +36,10 @@ def run(root):
     router.register_delivery_callback(lambda msg: received.append(msg))
     http = port()
     url = f"http://127.0.0.1:{http}/"
+    model = os.getenv("LH_TEST_MODEL")
+    extra = ["--model", model] if model else []
     child = subprocess.Popen([sys.executable, str(Path(__file__).with_name("node.py").resolve()),
-                              "--port", str(http), "--config", str(root / "core")],
+                              *extra, "--port", str(http), "--config", str(root / "core")],
                              cwd=root, start_new_session=True)
     try:
         info = {}
@@ -51,7 +54,7 @@ def run(root):
             with urllib.request.urlopen(req, timeout=3) as res:
                 return res.read()
 
-        for _ in range(70):
+        for _ in range(450 if model else 70):
             time.sleep(0.2)
             if child.poll() is not None:
                 raise RuntimeError("Node stopped")
@@ -74,11 +77,11 @@ def run(root):
                 peer = RNS.Destination(RNS.Identity.recall(address), RNS.Destination.OUT,
                                        RNS.Destination.SINGLE, "lxmf", "delivery")
                 router.announce(local.hash)
-                router.handle_outbound(LXMF.LXMessage(peer, local, "/ping", desired_method=LXMF.LXMessage.DIRECT))
+                router.handle_outbound(LXMF.LXMessage(peer, local, "/ask What is the capital of Australia?" if model else "/ping", desired_method=LXMF.LXMessage.DIRECT))
                 sent = True
             if received and info["counts"].get("Delivered"):
                 assert received[0].signature_validated and received[0].source_hash == address
-                assert received[0].content == b"Last Human online."
+                assert (b"Canberra" in received[0].content if model else received[0].content == b"Last Human online.")
                 assert info["counts"]["Accepted"] == 1
                 assert any(i["status"] for i in info["interfaces"])
                 with urllib.request.urlopen(url, timeout=2) as response:

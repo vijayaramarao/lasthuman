@@ -1,5 +1,10 @@
 """Last Human: private LXMF responder."""
 import argparse
+import http.client
+import socket
+import shutil
+import time
+import threading
 import json
 import os
 from pathlib import Path
@@ -10,7 +15,29 @@ import LXMF
 import RNS
 
 
+START = time.monotonic()
+BUSY = threading.Lock()
+HELP = "/ping /status /storage /network /uptime /help /ask <question>"
+
+
 def generate(prompt, model):
+    if model.startswith("unix:"):
+        payload = dict(messages=[
+            dict(role="system", content="Answer briefly in under 45 words. You have no tools or live data."),
+            dict(role="user", content=prompt)], max_tokens=80, temperature=0.2)
+        conn = http.client.HTTPConnection("localhost", timeout=90)
+        try:
+            conn.sock = socket.socket(socket.AF_UNIX)
+            conn.sock.settimeout(90)
+            conn.sock.connect(model[5:])
+            conn.request("POST", "/v1/chat/completions", json.dumps(payload),
+                         {"Content-Type": "application/json"})
+            response = conn.getresponse()
+            if response.status != 200:
+                raise OSError("Inference unavailable")
+            return json.load(response)["choices"][0]["message"]["content"].strip()
+        finally:
+            conn.close()
     payload = dict(model=model, prompt=prompt, stream=False,
                    options={"num_predict": 80})
     request = urllib.request.Request("http://127.0.0.1:11434/api/generate",
@@ -20,7 +47,7 @@ def generate(prompt, model):
         return json.load(response)["response"].strip()
 
 
-def answer(message, allowed, model):
+def answer(message, allowed, model, watch=None):
     if not message.signature_validated or message.source_hash not in allowed:
         return None
     if len(message.content) > 1024:
@@ -28,13 +55,35 @@ def answer(message, allowed, model):
     prompt = message.content.decode(errors="replace").strip()
     if prompt == "/ping":
         return "Last Human online."
+    if prompt == "/uptime":
+        return f"Core uptime: {int(time.monotonic()-START)} seconds."
+    if prompt == "/storage":
+        disk = shutil.disk_usage(".")
+        return f"Core volume: {disk.free/2**30:.1f} GiB free of {disk.total/2**30:.1f} GiB."
+    if prompt == "/status":
+        load = os.getloadavg()[0]
+        return f"Core online. 1 min load: {load:.2f}. AI configured: {bool(model)}."
+    if prompt == "/network" and watch:
+        stats = watch.snapshot()
+        up = sum(bool(i["status"]) for i in stats["interfaces"])
+        return f"Interfaces up: {up}. Known paths: {stats['paths']}."
+    if prompt == "/ask":
+        return "Usage: /ask <question>"
+    if prompt.startswith("/ask "):
+        prompt = prompt[5:].strip()
+    elif prompt.startswith("/"):
+        return HELP
     if not prompt or not model:
-        return "Send /ping to check connectivity."
+        return HELP if model else "AI disabled. " + HELP
+    if not BUSY.acquire(blocking=False):
+        return "AI busy. Try again shortly."
     try:
         result = generate(prompt, model)
         return result.encode()[:320].decode(errors="ignore") or "No answer."
-    except (OSError, ValueError, KeyError, AttributeError):
+    except (OSError, ValueError, KeyError, AttributeError, IndexError, TypeError, http.client.HTTPException):
         return "Local model unavailable."
+    finally:
+        BUSY.release()
 
 
 def main():
@@ -77,7 +126,7 @@ def main():
     def receive(message):
         allowed = console.allowed
         watch.record("Accepted" if message.signature_validated and message.source_hash in allowed else "Rejected")
-        body = answer(message, allowed, args.model)
+        body = answer(message, allowed, args.model, watch)
         if body and message.source_hash in console.allowed:
             send(message.source.identity, body)
 
