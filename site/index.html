@@ -10,15 +10,17 @@ a{color:#ff9868}pre{overflow:auto;background:#191b18;padding:1em}details{margin:
 <header>◉  LAST HUMAN / FIELD NOTES 001</header>
 <main><h1>When the internet<br>goes offline.</h1>
 <p>Keep talking over local Wi-Fi. Ask a computer nearby for help. Last Human is building open-source tools on Reticulum, starting with a phone and a home server.</p>
+<p><a href="https://github.com/vijayaramarao/lasthuman/releases/tag/v0.1.0-alpha">Get v0.1.0-alpha</a> · <a href="https://github.com/vijayaramarao/lasthuman">GitHub</a> · <a href="https://github.com/vijayaramarao/lasthuman/blob/v0.1.0-alpha/ALPHA.md">Setup guide</a></p>
 <section>
-<article><small>01 / PROTOTYPE</small><h2>LH Core</h2>Send /ping from an approved Sideband address to check the link.</article>
-<article><small>02 / PROTOTYPE</small><h2>LH Intelligence</h2>Get short answers from a local model running on your server.</article>
-<article><small>03 / PROTOTYPE</small><h2>LH Watch</h2>See which interfaces are up and when a message last arrived.</article>
+<article><small>01 / ALPHA</small><h2>LH Core</h2>Send /ping from an approved Sideband address to check the link.</article>
+<article><small>02 / ALPHA</small><h2>LH Intelligence</h2>Get short answers from a local model running on your server.</article>
+<article><small>03 / ALPHA</small><h2>LH Watch</h2>See which interfaces are up and when a message last arrived.</article>
 <article><small>04 / ALPHA</small><h2>LH Drop</h2>Exchange small files and images. Type /files to see your saved items.</article>
 <article><small>05 / ALPHA</small><h2>LH Library</h2>Search local field notes. Try /find power.</article>
 </section>
 <h2>First message · Linux + Android</h2>
-<p>Private alpha · For testers with the source archive. Use Python 3.14 and a non-root account. On Android, copy your LXMF address from Sideband Preferences.</p>
+<p>Public alpha · Download the archive and SHA256SUMS below. Use Python 3.14 and a non-root account. On Android, copy your LXMF address from Sideband Preferences.</p>
+<p><a href="https://github.com/vijayaramarao/lasthuman/releases/download/v0.1.0-alpha/lasthuman-0.1.0-alpha.tar.gz">Download source (.tar.gz)</a> · <a href="https://github.com/vijayaramarao/lasthuman/releases/download/v0.1.0-alpha/SHA256SUMS">SHA256SUMS</a></p>
 <details><summary>Installation and pairing</summary>
 <p>Verify the archive beside SHA256SUMS. On a connected Linux host:</p>
 <pre>sha256sum -c SHA256SUMS
@@ -29,4 +31,4 @@ cd lasthuman-0.1.0-alpha
 <pre>.venv/bin/python node.py --config .state/rns --allow PHONE_ADDRESS</pre>
 <p>Add the printed address in Sideband and send /ping. Look for “Last Human online.” Open Watch at http://127.0.0.1:8787 on the server. Keep .state private. No AI model is needed for this test.</p></details>
 <p>© 2026 VijayaRamaraoBANDLA · Original code: Apache 2.0 · Documentation: <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. Branding excluded. Reticulum and LXMF have separate terms.</p></main>
-<footer>LASTHUMAN.CO  /  IN DEVELOPMENT</footer></html>
+<footer>LASTHUMAN.CO  /  PUBLIC ALPHA</footer></html>
