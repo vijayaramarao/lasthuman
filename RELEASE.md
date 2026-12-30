@@ -1,7 +1,7 @@
-# Last Human v0.2.0-alpha
+# Last Human v0.2.0
 
 Ten experimental modules, one Sideband conversation. Start with /ping.
-See [installation and field tests](https://github.com/vijayaramarao/lasthuman/blob/main/ALPHA.md).
+See [installation and field tests](https://github.com/vijayaramarao/lasthuman/blob/v0.2.0/INSTALL.md).
 
 New since v0.1:
 - Bridge: /radio reports USB telemetry. No radio forwarding; no over-air test.

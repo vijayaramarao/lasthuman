@@ -1,4 +1,4 @@
-# Last Human v0.2.0-alpha
+# Last Human v0.2.0
 
 Run a private LXMF responder on a Linux computer and reach it from
 Sideband on the same LAN. No model or dedicated radio required.
@@ -72,5 +72,4 @@ Android retrieved the C6L observer summary, simulated Lab results, Rescue
 check-ins, Linux readings and both demo Git attachments. Automated peers
 verified the clone and fast-forward reached identical commits. Only one
 physical LoRa radio was available; no RF delivery or range was measured.
-See README.md for optional setup. The website's packaged download links
-may refer to the previous public prerelease while this release is staged.
+See README.md for optional setup.
