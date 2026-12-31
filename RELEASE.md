@@ -1,15 +1,12 @@
-# Last Human v0.2.0
+# Last Human v0.3.0 — Radio Edition
 
-Ten experimental modules, one Sideband conversation. Start with /ping.
-See [installation and field tests](https://github.com/vijayaramarao/lasthuman/blob/v0.2.0/INSTALL.md).
+Receive local APRS broadcasts with an optional RTL-SDR and Dire Wolf, then query your own Linux server from an approved Sideband phone. No APRS-IS connection required.
 
-New since v0.1:
-- Bridge: /radio reports USB telemetry. No radio forwarding; no over-air test.
-- Lab: /lab recover 30 models a brief outage, not actual RF performance.
-- Rescue: /rescue list shows voluntary one-hour check-ins. No emergency alerts.
-- Home: /home reports read-only Linux metrics, not Home Assistant control.
-- Git: /git list retrieves the staged catalogue. No push or arbitrary repository access.
+- **/aprs stations** and **/aprs types** show recent source counts and packet categories.
+- **/aprs map**, **/aprs map 6h** and **/aprs map 24h** return offline activity maps for southeast Queensland and northern NSW. Cells show reported areas, not radio range.
+- **/aprs wx** and **/aprs history** show unverified weather reports.
+- **/history** tracks receiver counter changes. The configured alert peer can enable a daily summary with **/daily on** (18:00 Brisbane time).
 
-Core, Watch, Intelligence, Drop and Library remain available. The default
-installer does not include AI models, the optional USB monitor or demo bundles.
-Back up private state before upgrading. Do not share .state or data/.
+Tested on a home LAN with real APRS reception and Android map delivery. No RF transmission or two-way LoRa claims. The receiver is optional. Existing users should back up private state before upgrading.
+
+[Install and configure](https://github.com/vijayaramarao/lasthuman/blob/v0.3.0/INSTALL.md)

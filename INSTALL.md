@@ -1,4 +1,4 @@
-# Last Human v0.2.0
+# Last Human v0.3.0
 
 Run a private LXMF responder on a Linux computer and reach it from
 Sideband on the same LAN. No model or dedicated radio required.
@@ -73,3 +73,29 @@ check-ins, Linux readings and both demo Git attachments. Automated peers
 verified the clone and fast-forward reached identical commits. Only one
 physical LoRa radio was available; no RF delivery or range was measured.
 See README.md for optional setup.
+
+## Radio Edition: optional APRS reception
+
+Use a trusted Dire Wolf receiver with KISS TCP on port 8001. It must be
+reachable as zima-aprs on a private Docker network. Do not publish KISS
+to the internet. Replace radio-net with the receiver's existing network.
+From the checkout used for Docker Core (data mounted at /data):
+
+    mkdir -p -m 700 data/aprs
+    docker build -f Aprs.Dockerfile -t lh-aprs .
+    docker run --rm --network radio-net --read-only --cap-drop ALL \
+      --user "$(id -u):$(id -g)" -v "$PWD/data/aprs:/out" lh-aprs
+
+For native Core use aprs/ instead of data/aprs/. Build images before
+disconnecting. Send /aprs to check connectivity. Zero decoded packets
+means the listener has not decoded a report yet, not proof of a fault.
+The optional first-decode notification uses .state/alert-peer, a file
+containing one approved LXMF address. Use /daily on or /daily off.
+Notifications depend on a reachable peer; not an emergency service.
+
+In Brisbane we received position, status and weather packets with an
+RTL-SDR V2 at 145.175 MHz. A paired Android phone received the first
+decode alert and regional map. Relays are possible. Source IDs are
+counted in memory. Last Human keeps coarse grid observations for up to
+24 hours and up to 20 weather summaries. Check upstream receiver logs
+separately. No station data is bundled.

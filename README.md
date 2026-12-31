@@ -1,5 +1,5 @@
 # Last Human · lasthuman.co
-**v0.2.0** · [Start here: Linux installation and field tests](INSTALL.md)
+**v0.3.0** · [Start here: Linux installation and field tests](INSTALL.md)
 
 [Website](https://lasthuman.co) · [Backlog](https://github.com/vijayaramarao/lasthuman/issues) · [Milestones](https://github.com/vijayaramarao/lasthuman/milestones)
 
@@ -186,7 +186,7 @@ Mount data/aprs at /out writable by the container user. Core reads that
 directory at /data/aprs. /aprs reports session counts; /aprs wx reports
 the most recently received weather values and UTC receipt time. Reports
 are unverified. No positions, callsigns or message bodies are exported.
-No RF transmission or APRS-IS forwarding. Test with aprslib==0.7.2 and
+No RF transmission or APRS-IS forwarding. Test with aprslib==0.7.2, Pillow==13.0.0 and
 python aprs_check.py. Keep the KISS port private.
 
 ### Radio observation history

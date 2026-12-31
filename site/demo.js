@@ -8,7 +8,8 @@ const examples = [
   ['/lab recover 30','Simulation: 30s outage. 9/10 delivered, 1 expired.', 'Lab · Model a broken link without transmitting over radio.'],
   ['/rescue list','Self-reported (1h): You: SAFE, 3m ago', 'Rescue · Check-ins are visible to approved peers. No alerts are sent.'],
   ['/home power','AC: online. Battery: 97%.', 'Home · Read Linux sensors without controlling devices.'],
-  ['/git list','Bundles: demo, update. Use /git get NAME', 'Git · Retrieve staged bundles and apply changes offline.']
+  ['/git list','Bundles: demo, update. Use /git get NAME', 'Git · Retrieve staged bundles and apply changes offline.'],
+  ['/aprs wx','Example: 25.0 C, 65% RH, 1013 hPa','Radio Edition · Received station weather may differ from local conditions.']
 ]
 const controls = document.querySelectorAll('.choices button')
 controls.forEach((button,i) => button.onclick = () => {

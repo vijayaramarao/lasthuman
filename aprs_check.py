@@ -27,3 +27,8 @@ with TemporaryDirectory() as folder:
     stats = json.loads(path.read_text())
     assert stats["stations"] == 1 and stats["types"] == {"weather":1}
     assert json.loads((path.parent/"weather.json").read_text()) == [stats["weather"]]
+
+import atlas
+for hours, count in [(1,1),(6,2),(24,3)]:
+    grid = atlas.window({"10,8":[[99999,True],[95000,False],[60000,False]]},100000,hours)
+    assert grid["10,8"] == (count,True)
