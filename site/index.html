@@ -9,7 +9,7 @@
 <link rel="icon" href="mark.svg"><link rel="stylesheet" href="style.css">
 </head><body>
 <header><nav><a class="brand" href="./"><img src="mark.svg" alt="" width="36" height="36">LAST HUMAN</a>
-<a href="#demo">How it works</a><a href="#setup">Quick start</a><a class="git" href="https://github.com/vijayaramarao/lasthuman">GitHub ↗</a></nav></header>
+<a href="#demo">How it works</a><a href="#links">Networks</a><a href="#setup">Quick start</a><a class="git" href="https://github.com/vijayaramarao/lasthuman">GitHub ↗</a></nav></header>
 <main>
 <div class="hero"><div class="wrap">
 <div class="label"><i></i> RETICULUM &nbsp; / &nbsp; RELEASE 0.2.0</div>
@@ -28,6 +28,17 @@
 <div aria-live="polite"><div id="query">/ping</div><div id="reply">Last Human online.</div>
 <div id="info">Core · Check that the server can reply.</div></div></div>
 </div></section>
+<section id="links"><div class="wrap grid">
+<div><div class="label">NETWORKS &nbsp; / &nbsp; V0.2.0</div>
+<h2>HOW FAR CAN A<br>MESSAGE GO?</h2>
+<p>At home, a message can travel from your phone to a server across the room without going through a cloud service. Getting it across town is a different engineering problem.</p>
+<p>Here’s what we’ve measured, what we’ve simulated and what remains to explore.</p></div>
+<div>
+<details open><summary>Local Wi-Fi + Ethernet · Tested</summary><p>Sideband on Android sent signed LXMF messages over Reticulum to our Linux server on wired Ethernet. We exchanged a photo, retrieved Git bundles and queried a local AI. No dedicated radio was needed.</p></details>
+<details open><summary>Mesh + LoRa · Monitoring and simulation</summary><p>A mesh can relay a message through an intermediate node. Try <code>/lab relay</code> to simulate three nodes. The <code>/radio</code> command reads a Meshtastic LoRa device over USB. It does not forward Sideband messages onto Meshtastic.</p></details>
+<details open><summary>APRS · Research only</summary><p>The Automatic Packet Reporting System carries short messages, positions and telemetry over amateur packet radio. A weather report is a better fit than a photo. APRS traffic can be public. Last Human has no APRS gateway.</p></details>
+<details><summary>RNode and HF radio · Future experiments</summary><p>RNode-compatible hardware offers a way to carry Reticulum over LoRa. HF radio can reach beyond the horizon under suitable conditions. Neither path has been field-tested here. No range claims are based on simulation.</p></details>
+</div></div></section>
 <section class="paper" id="setup"><div class="wrap"><div class="label">02 &nbsp; / &nbsp; QUICK START</div>
 <h2>YOUR FIRST SIGNAL.</h2>
 <p>Start with Linux, Python 3.14 and an Android phone on the same local network. No dedicated radio or AI model needed.</p>
