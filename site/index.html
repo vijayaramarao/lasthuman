@@ -9,7 +9,7 @@
 <link rel="icon" href="mark.svg"><link rel="stylesheet" href="style.css">
 </head><body>
 <header><nav><a class="brand" href="./"><img src="mark.svg" alt="" width="36" height="36">LAST HUMAN</a>
-<a href="#demo">How it works</a><a href="#links">Networks</a><a href="#setup">Quick start</a><a class="git" href="https://github.com/vijayaramarao/lasthuman">GitHub ↗</a></nav></header>
+<a href="#why">Why</a><a href="#learn">Learn</a><a href="#roadmap">Roadmap</a><a href="#setup">Quick start</a><a class="git" href="https://github.com/vijayaramarao/lasthuman">GitHub ↗</a></nav></header>
 <main>
 <div class="hero"><div class="wrap">
 <div class="label"><i></i> RETICULUM &nbsp; / &nbsp; RADIO EDITION 0.3.0</div>
@@ -17,6 +17,20 @@
 <p>Turn a Linux computer into a local hub for your Android phone. Send messages, share files and ask a local AI over Wi-Fi. No internet required after setup.</p>
 <div class="actions"><a class="btn" href="#setup">Get started <b>↓</b></a><a class="btn alt" href="#demo">Try the demo <b>↗</b></a></div>
 </div></div>
+<div class="wrap trail"><a href="#why">Our mission</a><a href="#learn">7-day field guide</a><a href="#links">Networks</a><a href="#roadmap">Contribute</a></div>
+<section id="why"><div class="wrap grid">
+<div><div class="label">A NOTE FROM BRISBANE</div>
+<h2>WHO CAN SWITCH<br>OFF YOUR<br><span>CONVERSATION?</span></h2>
+<p>I believe the ability to communicate is a right. The skills to keep a conversation going should belong to everyone.</p>
+<strong>Vijaya Ramarao Bandla · Founder</strong></div>
+<div><p>Imagine two colleagues standing in the same workshop. The Wi-Fi works. Their computers work. But the sign-in service is down, and neither can open the instructions for getting back online.</p>
+<p>A company can retire a product, change a price or close an account. We rarely get a vote in those decisions. We do get a say in how much of our lives stops when they happen.</p>
+<p><strong>Keep the services you like. Learn to run one path you control.</strong> Start with a phone, a computer and one message. Then teach someone else how to send it.</p></div>
+</div><div class="wrap cases">
+<article><h3>At home</h3><p>Save your router recovery notes locally. Can someone else in the house find them when mobile data is off?</p></article>
+<article><h3>In your community</h3><p>Practise a check-in with a neighbour on the same network. Decide who will read it. A posted status does not call for help.</p></article>
+<article><h3>At work</h3><p>Give a second shift a test network and a non-sensitive runbook. Can they retrieve it without corporate sign-in? Time the exercise and record what broke.</p></article>
+</div></section>
 <section id="demo"><div class="wrap grid">
 <div><div class="label">01 &nbsp; / &nbsp; FIELD DEMO</div>
 <h2>YOUR PHONE.<br>YOUR SERVER.</h2>
@@ -28,6 +42,12 @@
 <div aria-live="polite"><div id="query">/ping</div><div id="reply">Last Human online.</div>
 <div id="info">Core · Check that the server can reply.</div></div></div>
 </div></section>
+<section id="learn"><div class="wrap grid"><div><div class="label">FIELD GUIDE &nbsp; / &nbsp; ONE WEEK</div>
+<h2>LEARN RETICULUM<br><span>ONE DAY AT A TIME.</span></h2>
+<p>Start in the browser. From day two, use your own phone and computer. Each step ends with something you can check.</p>
+<p><a href="https://reticulum.network/">Meet Reticulum ↗</a> · <a href="#setup">Install Last Human ↓</a></p>
+<div id="progress" hidden><label for="days">Practised: <output id="total">0</output> / 7</label><progress id="days" value="0" max="7"></progress><small>Saved only in this browser.</small></div></div>
+<div class="lessons"><details open><summary>01 &nbsp; Trace one message</summary><p>Try <a href="#demo">the demo</a>. Name the sender, the network and the receiver. Sideband is the app, LXMF carries the message and Reticulum finds a path. The demo itself sends nothing.</p></details><details><summary>02 &nbsp; Know your identity</summary><p>Follow <a href="#setup">Quick start</a>. Identify the public address you can share and the private identity file you must protect. Never paste an identity backup into chat.</p></details><details><summary>03 &nbsp; Hear an answer</summary><p>Send <code>/ping</code>. Compare the reply with the delivery count in Watch. A delivery receipt is not proof that a person read a message.</p></details><details><summary>04 &nbsp; Save something useful</summary><p>Send <code>/find power</code>. Add a short, non-sensitive note in library/ and find it by a unique word. Every approved peer can read shared notes.</p></details><details><summary>05 &nbsp; See a link fail</summary><p>Try <code>/lab recover 30</code>. Compare it with <code>/lab recover 90</code>. Which messages expire? These are simulations, not radio tests.</p></details><details><summary>06 &nbsp; Practise without an uplink</summary><p>On a spare, isolated Wi-Fi network with no internet, turn off phone mobile data and repeat the ping and note search. Leave your normal network alone. Record what still needs power.</p></details><details><summary>07 &nbsp; Hand it over</summary><p>Ask another person to repeat the experiment from your instructions. Note the first unclear step. <a href="https://github.com/vijayaramarao/lasthuman/blob/main/CONTRIBUTING.md">Share a redacted field report ↗</a>.</p></details></div></div></section>
 <section id="links"><div class="wrap grid">
 <div><div class="label">NETWORKS &nbsp; / &nbsp; V0.3.0</div>
 <h2>HOW FAR CAN A<br>MESSAGE GO?</h2>
@@ -49,7 +69,7 @@ tar xzf lasthuman-0.3.0.tar.gz &amp;&amp;
 cd lasthuman-0.3.0 &amp;&amp;
 ./install.sh</pre><button id="copy">Copy</button></div>
 <div><h3>02 &nbsp; Pair your phone</h3><p>Install <a href="https://github.com/markqvist/Sideband/releases">Sideband</a> and copy your LXMF address from Preferences.</p></div>
-<p>Follow the <a href="https://github.com/vijayaramarao/lasthuman/blob/v0.3.0/INSTALL.md">LAN setup guide ↗</a> to select your network interface and allow your phone. Keep your private keys on your device.</p>
+<p>Follow the <a href="https://github.com/vijayaramarao/lasthuman/blob/main/INSTALL.md">LAN setup guide ↗</a> to select your network interface and allow your phone. Keep your private keys on your device.</p>
 <div><h3>03 &nbsp; Send a ping</h3><p>Add the address printed by Core as a new Sideband conversation.</p></div>
 <p>Send <code>/ping</code>. Look for <strong>Last Human online.</strong> Then send <code>/library</code> to browse the built-in field notes.</p></div></div></section>
 <section><div class="wrap grid"><div><div class="label">03 &nbsp; / &nbsp; FIELD NOTES</div><h2>TESTED AT HOME.</h2>
@@ -61,6 +81,13 @@ cd lasthuman-0.3.0 &amp;&amp;
 <details><summary>Where does my data go?</summary><p>Drop stores files on the server in plaintext, up to five files per sender, 256 KiB each. The local socket AI remembers two exchanges per sender in RAM for 15 idle minutes. Send /forget to clear that context.</p></details>
 <details><summary>How do I add AI?</summary><p>Bring your own model and a local llama.cpp or Ollama server. See the <a href="https://github.com/vijayaramarao/lasthuman#commands-and-offline-inference">inference guide</a>. Model weights are not bundled.</p></details>
 <details><summary>Can I contribute?</summary><p>Yes. Read the <a href="https://github.com/vijayaramarao/lasthuman/blob/main/LICENSING.md">licences</a> and <a href="https://github.com/vijayaramarao/lasthuman/issues">open issues</a>. Original code is Apache 2.0. Reticulum and LXMF have separate terms.</p></details>
-</div></div></section></main>
+</div></div></section><section id="roadmap"><div class="wrap grid">
+<div><div class="label">04 &nbsp; / &nbsp; BUILD WITH US</div><h2>THE NEXT TEST<br><span>IS YOURS.</span></h2>
+<p>A failed first install tells us something our own hardware can’t. Tell us where you got stuck, or help someone else get their first reply.</p>
+<div class="actions"><a class="btn" href="https://github.com/vijayaramarao/lasthuman/blob/main/CONTRIBUTING.md">Contribute ↗</a><a href="https://github.com/vijayaramarao/lasthuman/blob/main/ROADMAP.md">Full roadmap ↗</a></div></div>
+<div><h3>Now · Radio Edition</h3><p>Local messaging, files, ten experimental modules and receive-only APRS. <a href="#links">See what was tested.</a></p>
+<h3>Next · Prove the fallback</h3><p>Independent no-internet trials, recovery after restarts and interrupted file transfers. A fallback matters only if someone else can use it.</p>
+<h3>Then · Test the distance</h3><p>Two-radio field trials and explicit forwarding controls before we connect networks. Range claims need real measurements.</p></div>
+</div></section></main>
 <footer class="wrap">© 2026 VijayaRamaraoBANDLA · Last Human &nbsp; / &nbsp; <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0 docs</a> · <a href="fonts.txt">Fonts</a></footer>
 <script src="demo.js"></script></body></html>

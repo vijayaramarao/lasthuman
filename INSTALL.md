@@ -3,10 +3,27 @@
 Run a private LXMF responder on a Linux computer and reach it from
 Sideband on the same LAN. No model or dedicated radio required.
 
+## Before you start
+
+Use a spare machine or a private network you administer. Keep the Linux host
+and Android phone on the same LAN. Leave mobile data on until the first
+test works. You do not need a SIM, radio or model. The access point and
+Linux computer still need power.
+
+- Install [Sideband for Android](https://github.com/markqvist/Sideband/releases) from its official release page.
+- Check `python3 --version` and `python3 -m venv --help`. Use Python 3.14 with venv, not a system-wide pip installation.
+- Get [the v0.3.0 archive and SHA256SUMS](https://github.com/vijayaramarao/lasthuman/releases/tag/v0.3.0).
+  In their directory run the following. A failed checksum stops extraction.
+
+```sh
+sha256sum -c SHA256SUMS &&
+tar xzf lasthuman-0.3.0.tar.gz &&
+cd lasthuman-0.3.0
+```
+
 ## First message
 
-1. Use a non-root account with Python 3.14 and venv. Verify the downloaded
-   archive with `sha256sum -c SHA256SUMS`, extract it and enter its directory.
+1. As a non-root user, enter the extracted directory or your Git checkout.
 2. Run `./install.sh`. This installs pinned dependencies and runs tests.
 3. Copy the phone's LXMF address from Sideband → Preferences. Substitute
    that 32-digit hex address below. Use the LAN device name from `ip link`
@@ -33,6 +50,25 @@ CONFIG
 5. If discovery stalls, check IPv6 multicast and guest isolation, confirm
    local connectivity in Sideband and announce again. Initial stamps take time.
    Stop with Ctrl+C. Restart from the same directory to retain the address.
+
+## If the first ping fails
+
+| Symptom | Check |
+|---|---|
+| `install.sh` completed but Watch is unavailable | The installer tests temporary nodes and exits. Start node.py using the command above. |
+| No interface in Watch | Run `ip -br link`. Replace eth0 in .state/rns/config with your active LAN interface, then restart Core. |
+| Phone can’t discover the node | Confirm the same LAN, allow local IPv6 multicast and avoid guest Wi-Fi isolation. Announce from Sideband. |
+| Rejected count increases | Use the **phone’s** LXMF address for --allow and the **server’s** printed address for the conversation. |
+| No AI answer | Verify /ping first. AI needs a separate model; see [inference setup](README.md#commands-and-offline-inference). |
+
+## Practise a handover
+
+On the Linux host, create a harmless note: `mkdir -p library && printf 'Practice: meet at reception.\n' > library/drill.txt`.
+Send `/find Practice` from the approved phone. On an isolated test LAN
+without upstream internet or phone data, repeat the lookup. Record the
+conditions and delay. Try again after restarting Core from the same
+directory. Never interrupt a working household or business network to
+run a drill. [Share your results without personal data](CONTRIBUTING.md).
 
 ## Install without internet
 

@@ -28,3 +28,30 @@ copy.onclick = async () => {
   }
   setTimeout(() => copy.textContent = 'Copy', 2400)
 }
+
+// Optional local progress. All lessons remain readable without browser storage.
+const lessons = document.querySelectorAll('.lessons details')
+const tracker = document.getElementById('progress')
+function countDays() {
+  const done = document.querySelectorAll('.lessons input:checked').length
+  document.getElementById('days').value = done
+  document.getElementById('total').textContent = done
+}
+lessons.forEach((lesson,i) => {
+  const label = document.createElement('label')
+  const box = document.createElement('input')
+  box.type = 'checkbox'
+  const key = 'lh-guide-v1-' + i
+  try { box.checked = localStorage.getItem(key) === 'yes' } catch {}
+  box.onchange = () => {
+    countDays()
+    try {
+      if (box.checked) localStorage.setItem(key,'yes')
+      else localStorage.removeItem(key)
+    } catch { tracker.querySelector('small').textContent = 'Progress for this visit only.' }
+  }
+  label.append(box, 'Practised day ' + (i+1))
+  lesson.append(label)
+})
+tracker.hidden = false
+countDays()

@@ -1,42 +1,69 @@
-# Last Human · lasthuman.co
-**v0.3.0** · [Start here: Linux installation and field tests](INSTALL.md)
+# Last Human · Radio Edition
 
-[Website](https://lasthuman.co) · [Backlog](https://github.com/vijayaramarao/lasthuman/issues) · [Milestones](https://github.com/vijayaramarao/lasthuman/milestones)
+**If the internet goes down, can your phone still reach the computer across the room?**
 
-**Prototype:** Core and Intelligence share `node.py`. Watch runs alongside Core. Library includes basic field note search. Drop supports small attachments. This release also includes Bridge, Lab, Rescue, Home and Git prototypes.
+Last Human turns a Linux computer into a local message hub for Android. Ask for a field note, retrieve a file or check the power supply from a Sideband conversation. Start on your own Wi-Fi. No cloud account, radio or AI model required for the first message.
 
-Tools for when the internet goes away.
+[Try the browser demo](https://lasthuman.co/#demo) · [Download v0.3.0](https://github.com/vijayaramarao/lasthuman/releases/tag/v0.3.0) · [Install](INSTALL.md) · [Roadmap](ROADMAP.md) · [Contribute](CONTRIBUTING.md)
 
-Independent projects built on Reticulum. The website is not required for local operation. Start with one repository and independently runnable tools. Working names only.
+## Why this exists
 
-## 01 — A useful answer offline
-- LH Intelligence: allowlisted LXMF messages from Sideband to a local Ollama model. Bound reply length; no shell access.
-- LH Watch: show local interface health and last delivery without logging message bodies.
-- LH Core: package the tested setup for Linux, starting with an installer rather than a new distribution.
+We believe people have a right to communicate and to understand the systems they depend on. A provider can close a service, change its prices or suspend an account. A fibre cut can leave two people in the same building unable to use their usual tools. Those are different problems with a shared lesson: **keep one useful path that you can operate yourself.**
 
-Acceptance: disconnect WAN, send a fresh question from Android over LAN to Zima, receive an answer, restart the service and verify its identity persists. Repeat with the model offline and verify a clear failure reply.
+- **At home:** keep a copy of a router recovery guide on a machine you can reach without signing in to a website.
+- **In a community group:** practise a voluntary check-in on the same network. Agree who will read it and when. No one is automatically dispatched.
+- **At work:** put a sanitised outage runbook on a test LAN. Can a second operator retrieve it while your cloud sign-in is unavailable? Record what still depends on power, people and equipment.
 
-## 02 — Disconnected data
-- LH Lab: reproduce link interruptions and throttling in tests.
-- LH Drop: resume a file transfer and verify contents after interruption.
-- LH Library: search a local collection and sync only changed articles.
-- LH Git: exchange Git bundles and compare resulting refs.
+Start small. This is experimental software, not a certified emergency system or a replacement for a tested continuity plan.
 
-## 03 — Community and devices
-- LH Bridge: opt-in forwarding with loop prevention and explicit trust boundaries.
-- LH Home: read-only Home Assistant telemetry before controls.
-- LH Rescue: timestamped check-ins with expiry, explicit location consent and delivery status; not an emergency service.
+## From zero to a first reply
 
-Before each release: compare maintained upstream tools, check names and licences, document offline installation and test on real devices. Distinguish LAN tests from radio performance.
+**You need:** Linux with Python 3.14 and venv, an Android phone with [Sideband](https://github.com/markqvist/Sideband/releases), and a LAN that permits device-to-device traffic. Install dependencies while online or [prepare wheels offline](INSTALL.md#install-without-internet).
 
-## Local prototype (Python 3.14)
+1. Download the source archive **and** SHA256SUMS from the release above into one directory. As a non-root user run:
 
-    python3 -m venv .venv
-    .venv/bin/pip install -r requirements.txt
-    .venv/bin/python -m unittest
-    .venv/bin/python node.py --allow YOUR_SIDEBAND_LXMF_ADDRESS
+```sh
+sha256sum -c SHA256SUMS &&
+tar xzf lasthuman-0.3.0.tar.gz &&
+cd lasthuman-0.3.0 &&
+./install.sh
+```
 
-Replace the placeholder with 32 hex digits. The node announces on configured Reticulum interfaces; use a LAN-only configuration for private tests. Keep .state private and run from the same directory each time. Send /ping to the printed address. Add --model NAME for an already installed local Ollama model (disable cloud features). Do not point two automated responders at each other. Tests simulate transport, identity lookup and Ollama. Open site/index.html directly to preview the site.
+2. The installer creates a virtual environment and tests two temporary nodes. It does **not** start a permanent service. In Sideband → Preferences copy your **public LXMF address**, never your identity backup.
+3. [Create a LAN-only config and start Core](INSTALL.md#first-message). Use the interface that reaches your phone, not necessarily eth0. Keep the terminal open.
+4. In Sideband add the address printed by Core. Send `/ping` and look for **Last Human online.** Then try `/find power`. On the Linux host open <http://127.0.0.1:8787> to check delivery.
+5. Stop with Ctrl+C. Restart in the same directory with the same command. Confirm the printed address hasn't changed. Keep the private state backed up.
+
+**Already have the repository?** Run `./install.sh` from the checkout and start at step 2. For the current development version use the guides on this branch; the release archive stays pinned.
+
+## What carries the message?
+
+[Reticulum](https://reticulum.network/) is the network stack. [LXMF](https://github.com/markqvist/LXMF) carries messages. Sideband is the phone app. Core checks the signature and approved sender before dispatching a command. The reply travels back over Reticulum.
+
+The optional radio receiver takes a different path: an RTL-SDR receives an APRS broadcast, Dire Wolf decodes it and a local listener prepares summaries. The phone requests those summaries over the LAN. **This does not transmit your Sideband messages over amateur radio.**
+
+## Pick one experiment
+
+| Module | Try | What you learn |
+| --- | --- | --- |
+| Core | `/ping` | Can the approved phone reach the node and get a reply? |
+| Watch | `/network` | Known paths are not necessarily live peers. |
+| Library | `/find wifi` | Retrieve notes without a search provider. |
+| Drop | `/files` | Retrieve a file you previously attached. |
+| Intelligence | `/ask Why is the sky blue?` | Use an optional local model. |
+| Lab | `/lab recover 30` | See why a delayed message can expire. Simulation only. |
+| Rescue | `/rescue list` | See voluntary, hour-long check-ins. No alerts. |
+| Home | `/home power` | Read available Linux sensors, without controls. |
+| Git | `/git list` | Fetch operator-staged bundles, not arbitrary repositories. |
+| Bridge | `/radio` | Read optional Meshtastic USB telemetry, not radio forwarding. |
+
+**Radio Edition:** [Configure the APRS receiver](INSTALL.md#radio-edition-optional-aprs-reception) for `/aprs wx`, `/aprs map 24h` and `/history`. Maps cover southeast Queensland and northern NSW. Reported positions can be relayed; the map is not a range test.
+
+[Learn one skill a day](https://lasthuman.co/#learn) · [Read the field tests](INSTALL.md) · [Find a task](CONTRIBUTING.md)
+
+## Before adding another person
+
+Approved peers share access to host summaries, library notes, staged bundles and check-ins. Drop files are scoped by sender but stored unencrypted. The local dashboard exposes metadata. Never publish operator tokens, private keys, station locations or real packet logs. Read [licence boundaries](LICENSING.md) before redistributing.
 
 ## Core + Watch (Linux)
 
