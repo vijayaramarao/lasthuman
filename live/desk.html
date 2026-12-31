@@ -1,20 +1,10 @@
 <!doctype html><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1">
 <title>Last Human OS</title>
-<style>
-body{margin:5vh auto;max-width:1050px;padding:0 6%;background:#0d1719;color:#f1f3eb;font:16px/1.5 system-ui}
-header,small{color:#fea05e;letter-spacing:.14em;font: bold 14px monospace}
-header{display:flex;justify-content:space-between;border-bottom:1px solid #405354;padding-bottom:20px}
-h1{font-size:clamp(30px,5vw,58px);letter-spacing:-.04em;margin:4vh 0 0}
-code{color:#8ddfcc;overflow-wrap:anywhere}
-main{display:grid;grid-template-columns:repeat(auto-fit,minmax(235px,1fr));gap:14px;margin:4vh 0}
-section,a{border-radius:12px;padding:21px;background:#19292b;color:#c5d6d4;text-decoration:none;overflow-wrap:anywhere}
-b{display:block;font-size:21px;margin:12px 0;color:white}
-a{border:1px solid #516966}a:hover,a:focus{border-color:#fea05e;background:#263c3f}
-footer{color:#abc2c1}
-</style>
-<header>LAST HUMAN OS <span>FIELD STATION / 01</span></header>
-<h1>Local communications</h1>
-LXMF address &nbsp; <code id=addr>Checking station…</code>
+<link rel="stylesheet" href="/field.css"><body class="desk"><nav><a href="/desk"><img src="/mark.svg" width="34" alt="">LAST HUMAN OS</a><span>RETICULUM &nbsp; / &nbsp; FIELD STATION</span></nav>
+<div class="hero"><div class="eyebrow">LOCAL COMMUNICATIONS</div>
+<h1>STAY<br><span>CONNECTED.</span></h1>
+<div class="eyebrow">YOUR LXMF ADDRESS</div>
+<code id=addr>Checking station…</code></div>
 <main>
 <a href="/console"><small>01 / LXMF</small><b>Messages</b>Approve verified contacts or send a message. Operator token in terminal.</a>
 <a href="/call"><small>02 / WEBRTC</small><b>Direct call</b>Voice, video and hold to talk. Exchange codes on a trusted channel.</a>

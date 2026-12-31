@@ -3,7 +3,7 @@ cd /home/station
 url=http://127.0.0.1:8787
 while true; do
  clear
- printf '\033[1;33mLAST HUMAN OS   /   LIVE STATION   /   amd64\033[0m\n'
+ printf '\033[38;5;208mLAST HUMAN OS   /   LIVE STATION   /   amd64\033[0m\n'
  mountpoint -q /home/station && echo 'Encrypted station storage mounted' || echo 'Temporary identity | Station data disappears at shutdown.'
  journalctl -u lh -o cat --no-pager | grep '^Last Human:' | tail -1
  nmcli -t -f DEVICE,STATE device

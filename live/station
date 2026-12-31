@@ -1,6 +1,6 @@
 FROM lh-extras
 RUN apt-get update && apt-get install -y --no-install-recommends grub2-common e2fsprogs diffutils xserver-xorg-video-vesa libpam-systemd dbus-x11 openbox && rm -rf /var/lib/apt/lists/*
-COPY *.py seq.png live/*.html LICENSE NOTICE LICENSING.md /opt/lh/
+COPY *.py seq.png live/*.html live/field.css site/mark.svg site/ridge.webp site/*.woff2 site/fonts.txt LICENSE NOTICE LICENSING.md /opt/lh/
 COPY LICENSES /opt/lh/LICENSES
 COPY live/*.service /etc/systemd/system/
 COPY live/panel live/receiver live/storage live/gui live/xsession /usr/local/bin/

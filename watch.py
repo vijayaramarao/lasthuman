@@ -43,14 +43,17 @@ class Watch:
                 if self.headers.get("Host") not in (
                         f"127.0.0.1:{self.server.server_port}", f"localhost:{self.server.server_port}"):
                     return self.send_error(403)
-                if self.path in ("/desk", "/call"):
-                    page = Path(__file__).with_name(self.path[1:] + ".html")
+                assets = {"/mark.svg":"image/svg+xml", "/ridge.webp":"image/webp",
+                          "/text.woff2":"font/woff2", "/title.woff2":"font/woff2",
+                          "/field.css":"text/css"}
+                if self.path in assets or self.path in ("/desk", "/call"):
+                    page = Path(__file__).with_name(self.path[1:] + ("" if self.path in assets else ".html"))
                     if not page.is_file():
                         return self.send_error(404)
                     body = page.read_bytes()
                     self.send_response(200)
-                    self.send_header("Content-Type", "text/html; charset=utf-8")
-                    self.send_header("Content-Security-Policy", "default-src 'self'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; frame-ancestors 'none'")
+                    self.send_header("Content-Type", assets.get(self.path,"text/html; charset=utf-8"))
+                    self.send_header("Content-Security-Policy", "default-src 'self'; script-src 'unsafe-inline'; style-src 'self' 'unsafe-inline'; frame-ancestors 'none'")
                     self.send_header("Content-Length", str(len(body)))
                     self.end_headers()
                     self.wfile.write(body)
@@ -75,9 +78,11 @@ class Watch:
                     return self.send_error(503, "Reticulum statistics unavailable")
                 html = self.path != "/status"
                 body = self.server.console.page(self.path).encode() if console else (render(data) if html else json.dumps(data)).encode()
+                if html and Path(__file__).with_name("field.css").is_file():
+                    body = body.replace(b"</style>", b'</style><link rel="stylesheet" href="/field.css"><nav><a href="/desk"><img src="/mark.svg" width="34" alt="">LAST HUMAN OS</a><span>RETICULUM &nbsp; / &nbsp; FIELD STATION</span></nav>', 1)
                 self.send_response(200)
                 self.send_header("Content-Type", ("text/html" if html else "application/json") + "; charset=utf-8")
-                self.send_header("Content-Security-Policy", "default-src 'none'; style-src 'unsafe-inline'; img-src 'self'; frame-ancestors 'none'")
+                self.send_header("Content-Security-Policy", "default-src 'none'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self'; frame-ancestors 'none'")
                 self.send_header("Cache-Control", "no-store")
                 self.send_header("Content-Length", str(len(body)))
                 self.end_headers()

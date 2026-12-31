@@ -6,7 +6,7 @@ mkdir -p "$out"
 tar cf - requirements.txt live/base | docker build -t lh-live-base -f live/base -
 docker build -t lh-live-tools - <live/tools
 docker build -t lh-extras - <live/extras
-tar cf - live/station live/*.service live/panel live/storage live/gui live/xsession live/receiver live/*.html bridge.py aprs_rx.py atlas.py seq.png LICENSE NOTICE LICENSING.md LICENSES monitor.py lhgit.py home.py rescue.py lab.py simulate.py drop.py fieldnotes.py console.py node.py watch.py | docker build -t lh-live -f live/station -
+tar cf - live/station live/*.service live/panel live/storage live/gui live/xsession live/receiver live/*.html live/field.css site/mark.svg site/ridge.webp site/*.woff2 site/fonts.txt bridge.py aprs_rx.py atlas.py seq.png LICENSE NOTICE LICENSING.md LICENSES monitor.py lhgit.py home.py rescue.py lab.py simulate.py drop.py fieldnotes.py console.py node.py watch.py | docker build -t lh-live -f live/station -
 id=$(docker create lh-live)
 trap 'docker rm "$id" >/dev/null' EXIT
 model=()

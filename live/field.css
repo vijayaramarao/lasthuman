@@ -1,0 +1,31 @@
+@font-face{font-family:Barlow;src:url(/title.woff2);font-weight:700;font-display:swap}
+@font-face{font-family:Inter;src:url(/text.woff2);font-weight:100 900;font-display:swap}
+*{box-sizing:border-box}
+html{background:#0c1111;color-scheme:dark;--fire:#ff803e}
+html body{font:15px/1.55 Inter,sans-serif;color:#f6f2e8;background:transparent;margin:0 auto;padding:0 5% 32px;max-width:1280px}
+nav{display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #363e3b;padding:18px 0;gap:16px}
+nav a{display:flex;align-items:center;gap:10px;text-decoration:none;font:700 25px Barlow,sans-serif;color:#f6f2e8}
+small,nav span,footer,.eyebrow{font:600 12px/1.45 monospace;letter-spacing:.09em;color:var(--fire)}
+nav span,footer{color:#b4bdb8}
+h1,h2,b{font:700 clamp(36px,5vw,72px)/1 Barlow,sans-serif;text-transform:uppercase;margin:18px 0}
+h2{font-size:36px}
+h1 span{color:var(--fire)}
+.hero{background:linear-gradient(90deg,#0c1111 17%,transparent 64%),linear-gradient(0deg,#0c1111,transparent 14%),url(/ridge.webp) right 48%/64% auto no-repeat;padding:clamp(32px,4vw,64px) 0}
+.hero h1{font-size:clamp(48px,6vw,84px);margin:10px 0 20px}
+code{overflow-wrap:anywhere;color:#ffad79}
+.hero code{color:#f6f2e8;font:14px monospace;background:#0c1111de;padding:5px 0;user-select:all}
+main{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:0 0 22px}
+main>*{min-width:0;border:1px solid #36403d;border-radius:6px;padding:20px;background:#151c1b;color:#bfcbc5;font-size:14px;text-decoration:none;overflow-wrap:anywhere}
+main a{background:#1a2220;border-top:2px solid var(--fire)}
+main a:after{content:'↗';float:right;color:var(--fire);font-size:20px}
+main a:hover{background:#242c29;border-color:var(--fire)}
+main b{font-size:28px;display:block;color:#f6f2e8;margin:7px 0}
+:focus-visible{outline:3px solid #ffac76;outline-offset:3px}
+html button{border-color:#ff803e;color:#ff995e;cursor:pointer;border-radius:5px}
+html button:first-of-type{background:var(--fire);color:#0c1111}
+body:not(.desk) nav{background:linear-gradient(90deg,#0c1111 24%,transparent 72%,#0c1111),url(/ridge.webp) right 45%/70% auto no-repeat;padding:32px 0}
+body:not(.desk){max-width:980px}
+body:not(.desk) header{margin-top:24px}
+body:not(.desk) section{padding:12px}
+@media(max-width:760px){main{grid-template-columns:1fr 1fr}.hero{background-size:auto,auto,85% auto}.hero code{font-size:12px}nav span{display:none}}
+@media(max-width:540px){main{grid-template-columns:1fr}.hero{background-size:auto,auto,100% auto;background-position:center,center,center 24%;padding-top:165px}.hero h1{font-size:40px}.hero .eyebrow{background:#0c1111db;width:fit-content}body:not(.desk) main{grid-template-columns:1fr 1fr}}
