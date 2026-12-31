@@ -1,0 +1,40 @@
+"""Keep the public entry points usable without a connection."""
+from html.parser import HTMLParser
+from pathlib import Path
+import unittest
+
+
+class Page(HTMLParser):
+    def __init__(self, path):
+        super().__init__()
+        self.ids = []
+        self.links = []
+        self.feed(Path(path).read_text())
+
+    def handle_starttag(self, tag, attrs):
+        for key, value in attrs:
+            if key == "id":
+                self.ids.append(value)
+            if key in ("href", "src") and value:
+                self.links.append(value)
+
+
+class ReleaseTests(unittest.TestCase):
+    def test_site_links(self):
+        page = Page("site/index.html")
+        self.assertEqual(len(page.ids), len(set(page.ids)))
+        for link in page.links:
+            if link.startswith("#"):
+                self.assertIn(link[1:], page.ids)
+            elif ":" not in link:
+                self.assertTrue((Path("site") / link).exists(), link)
+        self.assertIn("os", page.ids)
+        self.assertIn("station.webp", page.links)
+
+    def test_no_remote_desktop_assets(self):
+        for path in ("live/desk.html", "live/call.html"):
+            for link in Page(path).links:
+                self.assertTrue(link.startswith("/") and not link.startswith("//"), link)
+        for font in ("title.woff2", "text.woff2", "ridge.webp", "mark.svg"):
+            self.assertTrue((Path("site") / font).is_file())
+            self.assertIn("*.woff2" if font.endswith(".woff2") else font, Path("live/build").read_text())

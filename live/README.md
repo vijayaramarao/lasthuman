@@ -1,5 +1,7 @@
 # Last Human OS — local x86-64 preview
 
+[Public download and first boot](../OS.md) · [Advanced storage](storage.md) · [Report a hardware result](https://github.com/vijayaramarao/lasthuman/issues/new?template=field-test.md)
+
 Run live/build on Linux with Docker, x86-64 and internet to build. Optionally set LH_MODEL to a trusted GGUF file for private testing; check redistribution terms before sharing. Output defaults to ../../output/lhos-next relative to repository root. Check sha256sum -c SHA256SUMS there.
 
 Use raw/DD mode on a blank USB (overwrites it). Boot a spare PC supporting unsigned UEFI, keep USB connected. Use trusted hardware: console has automatic local administrative access. Ethernet recommended; not all wireless firmware bundled. No install needed.
