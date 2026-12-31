@@ -198,3 +198,10 @@ are observation times; restarts between samples may hide counter changes.
 Set .state/alert-peer to one approved LXMF address to queue one first-APRS
 notification when a path is available. .state/alert-sent marks submission,
 not confirmed delivery. No radio transmission is requested.
+
+/aprs stations counts distinct source identifiers seen within 15 minutes
+of the current session, including possible relays. /aprs types summarises
+decoded packets by category. /aprs history returns the latest three
+unverified weather readings from 20 stored summaries. Watch shows these
+locally. Receiver summaries omit callsigns, coordinates and packet bodies;
+the upstream Dire Wolf service has its own logging configuration.

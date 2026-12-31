@@ -92,6 +92,8 @@ def answer(message, allowed, model, watch=None, memory=None):
         return home.summary(prompt)
     if prompt == "/history":
         return monitor.summary()
+    if prompt in ("/aprs stations", "/aprs types", "/aprs history"):
+        return aprs_status(prompt.split()[1])
     if prompt in ("/aprs", "/aprs wx"):
         return aprs_status(prompt.endswith(" wx"))
     if prompt == "/radio":

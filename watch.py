@@ -1,4 +1,5 @@
 import monitor
+from pathlib import Path
 """Loopback-only, read-only operational dashboard."""
 from collections import Counter, deque
 from html import escape
@@ -27,7 +28,7 @@ class Watch:
                       for row in stats["interfaces"]]
         paths = len(self.network.get_path_table())
         with self.lock:
-            return dict(history=monitor.summary(), aprs=aprs_status(), radio=radio_status(), address=self.address, paths=paths, interfaces=interfaces,
+            return dict(stations=aprs_status("stations"), types=aprs_status("types"), weather=aprs_status("history"), history=monitor.summary(), aprs=aprs_status(), radio=radio_status(), address=self.address, paths=paths, interfaces=interfaces,
                         counts=dict(self.counts), events=list(self.events))
 
     def server(self, port):
@@ -83,7 +84,8 @@ table{{width:100%;text-align:left;overflow-wrap:anywhere}}td,th{{padding:9px 2px
 <main>{cards}</main><h2>Interfaces</h2>{data['paths']} known paths
 <table><tr><th>Link</th><th>State</th><th>RX bytes</th><th>TX bytes</th></tr>
 {rows or '<tr><td colspan="4">No interfaces configured</td></tr>'}</table>
-<h2>Radio · USB monitor</h2><p>{escape(data["radio"])}</p><p>{escape(data["aprs"])}</p><p>{escape(data["history"])}</p><h2>Recent events</h2><pre>{events}</pre></html>"""
+<h2>Radio · USB monitor</h2><p>{escape(data["radio"])}</p><h2>APRS · Receive only</h2><p>{escape(data["aprs"])}</p>
+<p>{escape(data["stations"])}</p><p>{escape(data["types"])}</p><pre>{escape(data["weather"])}</pre><p>{escape(data["history"])}</p><h2>Recent events</h2><pre>{events}</pre></html>"""
 
 
 def radio_status():
@@ -101,13 +103,20 @@ def radio_status():
 
 
 def aprs_status(weather=False):
+    if weather == "history":
+        rows = monitor.load(Path("aprs/weather.json"))
+        return "Latest APRS weather (unverified):\n" + "\n".join(rows[:3]) if rows else "No weather readings saved."
     try:
         with open("aprs/status.json") as stream:
             data = json.load(stream)
         if 0 <= time.time()-data["updated"] < 12:
+            if weather == "stations":
+                return f"APRS: {data.get('stations',0)} distinct source IDs in 15 min. Relays possible."
+            if weather == "types":
+                return "Session packets: " + (", ".join(f"{k}: {v}" for k,v in sorted(data.get("types",{}).items())) or "none yet.")
             if weather:
                 return "Last APRS weather: " + (data["weather"] or "none received this session.")
-            return f"APRS receive only. Dire Wolf connected. Decoded this session: {data['count']}. /aprs wx"
+            return f"APRS receive only. Dire Wolf connected. Decoded this session: {data['count']}. /aprs stations | types | wx | history"
     except (OSError, ValueError, KeyError, TypeError):
         pass
     return "APRS receiver offline. Waiting for Dire Wolf."

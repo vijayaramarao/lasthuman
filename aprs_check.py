@@ -23,3 +23,7 @@ with TemporaryDirectory() as folder:
         result=aprs_status(True)
         print(result)
         assert "25.0 C" in result and "65.0% RH" in result
+    import json
+    stats = json.loads(path.read_text())
+    assert stats["stations"] == 1 and stats["types"] == {"weather":1}
+    assert json.loads((path.parent/"weather.json").read_text()) == [stats["weather"]]

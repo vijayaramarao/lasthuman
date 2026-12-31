@@ -32,7 +32,10 @@ def decode(frame):
     except Exception:
         return None
     wx = parsed.get("weather") or {}
-    return ", ".join(f"{wx[k]:.1f}{unit}" for k,unit in
+    kind = "weather" if wx else "position" if "latitude" in parsed else {
+        "message":"message", "status":"status", "telemetry":"telemetry"
+    }.get(parsed.get("format"), "other")
+    return addresses[1], kind, ", ".join(f"{wx[k]:.1f}{unit}" for k,unit in
                      (("temperature"," C"),("humidity","% RH"),("pressure"," hPa"))
                      if isinstance(wx.get(k), (float,int)))
 
@@ -41,6 +44,10 @@ def monitor(sock, path):
     sock.settimeout(3)
     count = 0
     weather = ""
+    stations = {}
+    kinds = {}
+    history = path.with_name("weather.json")
+    readings = json.loads(history.read_text()) if history.exists() else []
     buf = bytearray()
     active = False
     while True:
@@ -55,8 +62,15 @@ def monitor(sock, path):
                 result = decode(buf) if active else None
                 if result is not None:
                     count += 1
-                    if result:
-                        weather = time.strftime("%H:%M UTC ",time.gmtime()) + result
+                    source, kind, values = result
+                    stations[source] = time.monotonic()
+                    kinds[kind] = kinds.get(kind, 0) + 1
+                    if values:
+                        weather = time.strftime("%d %b %H:%M UTC ",time.gmtime()) + values
+                        readings = [weather] + readings[:19]
+                        temp = history.with_suffix(".tmp")
+                        temp.write_text(json.dumps(readings))
+                        temp.replace(history)
                 buf.clear()
                 active = True
             elif active:
@@ -64,8 +78,9 @@ def monitor(sock, path):
                     active = False
                 else:
                     buf.append(byte)
+        stations = {k:v for k,v in stations.items() if time.monotonic()-v < 900}
         tmp = path.with_suffix(".tmp")
-        tmp.write_text(json.dumps(dict(updated=time.time(), count=count, weather=weather)))
+        tmp.write_text(json.dumps(dict(updated=time.time(), count=count, weather=weather, stations=len(stations), types=kinds)))
         tmp.replace(path)
 
 
