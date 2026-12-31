@@ -1,3 +1,4 @@
+import monitor
 """Loopback-only, read-only operational dashboard."""
 from collections import Counter, deque
 from html import escape
@@ -26,7 +27,7 @@ class Watch:
                       for row in stats["interfaces"]]
         paths = len(self.network.get_path_table())
         with self.lock:
-            return dict(radio=radio_status(), address=self.address, paths=paths, interfaces=interfaces,
+            return dict(history=monitor.summary(), aprs=aprs_status(), radio=radio_status(), address=self.address, paths=paths, interfaces=interfaces,
                         counts=dict(self.counts), events=list(self.events))
 
     def server(self, port):
@@ -82,7 +83,7 @@ table{{width:100%;text-align:left;overflow-wrap:anywhere}}td,th{{padding:9px 2px
 <main>{cards}</main><h2>Interfaces</h2>{data['paths']} known paths
 <table><tr><th>Link</th><th>State</th><th>RX bytes</th><th>TX bytes</th></tr>
 {rows or '<tr><td colspan="4">No interfaces configured</td></tr>'}</table>
-<h2>Radio · USB monitor</h2><p>{escape(data["radio"])}</p><h2>Recent events</h2><pre>{events}</pre></html>"""
+<h2>Radio · USB monitor</h2><p>{escape(data["radio"])}</p><p>{escape(data["aprs"])}</p><p>{escape(data["history"])}</p><h2>Recent events</h2><pre>{events}</pre></html>"""
 
 
 def radio_status():

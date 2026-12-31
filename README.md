@@ -188,3 +188,13 @@ the most recently received weather values and UTC receipt time. Reports
 are unverified. No positions, callsigns or message bodies are exported.
 No RF transmission or APRS-IS forwarding. Test with aprslib==0.7.2 and
 python aprs_check.py. Keep the KISS port private.
+
+### Radio observation history
+
+/history and Watch show locally observed receiver counter changes. Core
+samples every five seconds and keeps 100 recent changes per source, totals
+and observed mesh RSSI extrema in .state/observations.json. Timestamps
+are observation times; restarts between samples may hide counter changes.
+Set .state/alert-peer to one approved LXMF address to queue one first-APRS
+notification when a path is available. .state/alert-sent marks submission,
+not confirmed delivery. No radio transmission is requested.

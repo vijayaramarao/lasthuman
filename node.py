@@ -2,6 +2,7 @@
 import argparse
 import drop
 import lab
+import monitor
 import home
 import lhgit
 import rescue
@@ -23,7 +24,7 @@ import RNS
 
 START = time.monotonic()
 BUSY = threading.Lock()
-HELP = "/ping /aprs /git /home /rescue /lab /radio /status /storage /network /uptime /help /ask <question> /forget /drop /files /library /find <words>"
+HELP = "/ping /history /aprs /git /home /rescue /lab /radio /status /storage /network /uptime /help /ask <question> /forget /drop /files /library /find <words>"
 
 
 class Memory:
@@ -89,6 +90,8 @@ def answer(message, allowed, model, watch=None, memory=None):
         return lab.command(prompt, lambda q: infer("Reply in one sentence under 18 words: " + q, model, None, message.source_hash) if model else "AI disabled.")
     if prompt == "/home" or prompt.startswith("/home "):
         return home.summary(prompt)
+    if prompt == "/history":
+        return monitor.summary()
     if prompt in ("/aprs", "/aprs wx"):
         return aprs_status(prompt.endswith(" wx"))
     if prompt == "/radio":
@@ -189,6 +192,17 @@ def main():
         body, fields = result
         if body and message.source_hash in console.allowed:
             send(message.source.identity, body, fields)
+
+    def alert(peer, text):
+        if peer not in console.allowed:
+            return False
+        identity = RNS.Identity.recall(peer)
+        if not identity or not RNS.Transport.has_path(peer):
+            return False
+        send(identity, text)
+        return True
+
+    threading.Thread(target=monitor.run, args=(alert,), daemon=True).start()
 
     router.register_delivery_callback(receive)
     print("Last Human:", local.hash.hex(), flush=True)
