@@ -1,0 +1,6 @@
+FROM lh-live-base
+RUN apt-get update && apt-get install -y --no-install-recommends chromium chromium-sandbox xinit xserver-xorg-core xserver-xorg-input-libinput xserver-xorg-video-fbdev xauth fonts-dejavu-core alsa-utils pulseaudio cryptsetup fdisk dosfstools grub-efi-amd64-bin grub-common rtl-sdr direwolf libgomp1 libcurl4 openssl && rm -rf /var/lib/apt/lists/*
+RUN pip install --no-cache-dir meshtastic==2.7.11 aprslib==0.7.2 pillow
+COPY --from=ghcr.io/ggml-org/llama.cpp:server /app /opt/llama
+COPY --from=ghcr.io/ggml-org/llama.cpp:server /usr/lib/x86_64-linux-gnu/ /opt/runtime/
+RUN /opt/runtime/ld-linux-x86-64.so.2 --library-path /opt/llama:/opt/runtime /opt/llama/llama-server --version

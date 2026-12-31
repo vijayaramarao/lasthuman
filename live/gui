@@ -1,0 +1,5 @@
+#!/bin/bash
+export XDG_RUNTIME_DIR=/run/lh-screen
+openbox &
+pulseaudio --start
+exec chromium --no-first-run --disable-background-networking --disable-sync --password-store=basic --user-data-dir=/run/lh-screen/browser --start-maximized http://127.0.0.1:8787/desk

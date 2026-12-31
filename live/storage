@@ -1,0 +1,124 @@
+#!/bin/bash
+set -euo pipefail
+export LC_ALL=C
+die() { echo "storage: $*" >&2; exit 1; }
+[[ $# == 1 && $1 =~ ^(install|create|unlock)$ ]] || die 'usage: storage install|create|unlock'
+[[ $EUID == 0 && -t 0 ]] || die 'use a root terminal'
+mode=$1
+label=LH_DATA
+name=lh-data
+mapper=/dev/mapper/$name
+home=/home/station
+medium=/run/live/medium
+tmp=$(mktemp -d /run/lh-storage.XXXXXX)
+opened=no
+cleanup() {
+    if mountpoint -q "$tmp/efi"; then umount "$tmp/efi"; fi
+    if mountpoint -q "$tmp/os"; then umount "$tmp/os"; fi
+    if [[ $opened == yes ]]; then cryptsetup close "$name"; fi
+    rmdir "$tmp/efi" "$tmp/os" "$tmp"
+}
+mkdir "$tmp/efi" "$tmp/os"
+trap cleanup EXIT
+exec 9>/run/lh-storage.lock
+flock -n 9 || die 'storage already running'
+[[ ! -e $mapper ]] || die 'mapping already open'
+udevadm settle
+volumes=$(lsblk -rpn -o PATH,FSTYPE,LABEL | awk -v label="$label" '$2=="crypto_LUKS" && $3==label {print $1}')
+if [[ $mode == unlock ]]; then
+    [[ -n $volumes && $volumes != *$'\n'* ]] || die "connect exactly one $label LUKS volume"
+    [[ -d $home && ! -L $home ]] || die 'invalid station home'
+    mountpoint -q "$home" && die 'station home already mounted'
+    cryptsetup open --type luks2 "$volumes" "$name"
+    opened=yes
+    systemctl stop lh.service
+    mount -t ext4 -o nodev,nosuid "$mapper" "$home"
+    opened=no
+    for dir in "$home" "$home/radio" "$home/aprs"; do
+        [[ ! -L $dir ]] || die "unexpected symlink: $dir"
+        mkdir -p "$dir"
+        chmod 700 "$dir"
+        chown station:station "$dir"
+    done
+    systemctl start lh.service
+    echo 'Station running on encrypted storage.'
+    exit
+fi
+
+[[ -z $volumes ]] || die "disconnect existing $label storage first"
+for cmd in sfdisk cmp cryptsetup mkfs.ext4; do
+    command -v "$cmd" >/dev/null || die "missing $cmd"
+done
+minimum=1024
+if [[ $mode == install ]]; then
+    for cmd in grub-install mkfs.fat; do
+        command -v "$cmd" >/dev/null || die "missing $cmd"
+    done
+    [[ -f /usr/lib/grub/x86_64-efi/modinfo.sh ]] || die 'missing grub-efi-amd64-bin'
+    for file in live/vmlinuz live/initrd live/filesystem.squashfs boot/grub/grub.cfg; do
+        [[ -s $medium/$file ]] || die "missing $medium/$file"
+    done
+    bytes=$(du -sb "$medium/live" | cut -f1)
+    os_mib=$((bytes / 1048576 * 12 / 10 + 512))
+    minimum=$((minimum + 512 + os_mib))
+fi
+
+lsblk -e 7 -o PATH,TYPE,SIZE,MODEL,SERIAL,FSTYPE,MOUNTPOINTS
+read -rp 'Unused all-zero whole disk (full /dev/path): ' disk
+[[ $disk =~ ^/dev/(sd[a-z]+|vd[a-z]+|xvd[a-z]+|nvme[0-9]+n[0-9]+|mmcblk[0-9]+)$ && -b $disk ]] || die 'unsupported disk'
+identity=$(lsblk -bdnr -o MAJ:MIN,SIZE,SERIAL "$disk")
+size=$(blockdev --getsize64 "$disk")
+(( size >= minimum * 1048576 )) || die "need at least $minimum MiB"
+check_disk() {
+    local current types signatures mounts
+    current=$(lsblk -bdnr -o MAJ:MIN,SIZE,SERIAL "$disk")
+    types=$(lsblk -nr -o TYPE,RO "$disk")
+    signatures=$(wipefs -n --noheadings -O TYPE "$disk")
+    mounts=$(lsblk -nr -o MOUNTPOINTS "$disk")
+    [[ $current == "$identity" && $types == 'disk 0' && -z $signatures && -z $mounts ]] ||
+        die 'disk changed, busy, read-only or not blank'
+}
+check_disk
+echo "Checking every byte of $disk for zeros. This may take a long time."
+cmp -n "$size" "$disk" /dev/zero || die 'not all zero or unreadable'
+lsblk -d -o PATH,SIZE,MODEL,SERIAL "$disk"
+read -rp "Permanent GPT write. Type '$mode $disk' to proceed: " answer
+[[ $answer == "$mode $disk" ]] || die 'cancelled'
+check_disk
+prefix=$disk
+if [[ $disk == *[0-9] ]]; then prefix+=p; fi
+data=${prefix}1
+if [[ $mode == install ]]; then
+    data=${prefix}3
+    sfdisk --lock=yes "$disk" <<TABLE
+label: gpt
+size=512MiB, type=C12A7328-F81F-11D2-BA4B-00A0C93EC93B
+size=${os_mib}MiB, type=0FC63DAF-8483-4772-8E79-3D69D8477DE4
+type=CA7D7CCB-63ED-4C53-861C-1742536059CC
+TABLE
+else
+    printf 'label: gpt\ntype=CA7D7CCB-63ED-4C53-861C-1742536059CC\n' | sfdisk --lock=yes "$disk"
+fi
+udevadm settle
+[[ -b $data ]] || die 'partition not ready'
+cryptsetup luksFormat --type luks2 --label "$label" --verify-passphrase "$data"
+cryptsetup open --type luks2 "$data" "$name"
+opened=yes
+mkfs.ext4 -m 0 -L LH_HOME "$mapper"
+cryptsetup close "$name"
+opened=no
+
+if [[ $mode == install ]]; then
+    mkfs.fat -F 32 "${prefix}1"
+    mkfs.ext4 -L LHOS "${prefix}2"
+    mount "${prefix}2" "$tmp/os"
+    mount "${prefix}1" "$tmp/efi"
+    cp -a "$medium/live" "$tmp/os/"
+    grub-install --target=x86_64-efi --removable --no-nvram --no-uefi-secure-boot \
+        --efi-directory="$tmp/efi" --boot-directory="$tmp/os/boot"
+    cp "$medium/boot/grub/grub.cfg" "$tmp/os/boot/grub/"
+    umount "$tmp/efi"
+    umount "$tmp/os"
+    echo 'Power off, remove the live USB and boot the new disk in UEFI mode.'
+fi
+echo 'Run storage unlock to use the new station home.'

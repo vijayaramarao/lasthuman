@@ -3,13 +3,16 @@ cd /home/station
 url=http://127.0.0.1:8787
 while true; do
  clear
- printf '\033[1;33mLAST HUMAN OS   /   LIVE STATION   •   amd64\033[0m\n'
- echo 'RAM only | Identity, contacts and files disappear at shutdown.'
+ printf '\033[1;33mLAST HUMAN OS   /   LIVE STATION   /   amd64\033[0m\n'
+ mountpoint -q /home/station && echo 'Encrypted station storage mounted' || echo 'Temporary identity | Station data disappears at shutdown.'
  journalctl -u lh -o cat --no-pager | grep '^Last Human:' | tail -1
  nmcli -t -f DEVICE,STATE device
  echo '1  Status       2  Wi-Fi          3  Approve Sideband peer'
  echo '4  Revoke peer  5  Send message   6  Restart station'
  echo '7  Field guide  8  Diagnostics    9  Power off'
+ echo 'd  Desktop      t  Operator key   a  Local AI toggle'
+ echo 'm  Mesh USB     r  APRS Australia x  Stop receivers'
+ echo 'u  Unlock data  c  Create vault   i  Install to blank disk'
  read -rp 'Select > ' choice
  case "$choice" in
  1) python -c 'import urllib.request; print(urllib.request.urlopen("http://127.0.0.1:8787/status",timeout=5).read().decode())' | python -m json.tool ;;
@@ -34,6 +37,25 @@ PY
  echo 'No emergency dispatch. Queued does not mean read.'
  (cd /opt/lh && python -c 'import fieldnotes;print("\n".join(fieldnotes.GUIDES.values()))') ;;
  8) journalctl -u lh -n20 --no-pager ;;
+ d) install -d -m700 -o viewer -g viewer /run/lh-screen
+    xinit /usr/local/bin/xsession -- /usr/lib/xorg/Xorg :0 vt1 -nolisten tcp -noreset -ac >/tmp/desktop.log 2>&1 || tail /tmp/desktop.log ;;
+ t) cat /home/station/.state/operator; echo; read -rp 'Enter to hide' unused; clear ;;
+ a) if systemctl is-active --quiet lh-extra@ai; then
+      systemctl stop lh-extra@ai; rm -f /run/lh-model
+    elif test -s /run/live/medium/live/model.gguf; then
+      systemctl start lh-extra@ai && echo 'MODEL_ARGS=--model unix:/run/lh-ai/ai.sock' >/run/lh-model
+    else echo 'Model not bundled.'; fi
+    systemctl restart lh ;;
+ m) if test -c /dev/ttyACM0; then
+      read -rp 'Confirm ttyACM0 is your Meshtastic device (yes): ' ok
+      [[ $ok == yes ]] && systemctl restart lh-extra@mesh
+    else echo 'No /dev/ttyACM0'; fi ;;
+ r) systemctl restart lh-extra@aprs ;;
+ x) systemctl stop lh-extra@mesh lh-extra@aprs ;;
+ u) cd /; systemctl stop lh-extra@mesh lh-extra@aprs lh-extra@ai; rm -f /run/lh-model
+    storage unlock; cd /home/station; systemctl restart lh ;;
+ c) storage create ;;
+ i) storage install ;;
  9) systemctl poweroff ;;
  esac
  read -rp 'Enter to refresh ' unused

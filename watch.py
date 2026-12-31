@@ -43,6 +43,18 @@ class Watch:
                 if self.headers.get("Host") not in (
                         f"127.0.0.1:{self.server.server_port}", f"localhost:{self.server.server_port}"):
                     return self.send_error(403)
+                if self.path in ("/desk", "/call"):
+                    page = Path(__file__).with_name(self.path[1:] + ".html")
+                    if not page.is_file():
+                        return self.send_error(404)
+                    body = page.read_bytes()
+                    self.send_response(200)
+                    self.send_header("Content-Type", "text/html; charset=utf-8")
+                    self.send_header("Content-Security-Policy", "default-src 'self'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; frame-ancestors 'none'")
+                    self.send_header("Content-Length", str(len(body)))
+                    self.end_headers()
+                    self.wfile.write(body)
+                    return
                 if self.path in ("/map.webp","/map6.webp","/map24.webp"):
                     image = map_bytes(self.path[4:-5])
                     if not image:

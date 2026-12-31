@@ -4,11 +4,12 @@ After=NetworkManager.service
 [Service]
 User=station
 WorkingDirectory=/home/station
-ExecStart=/usr/local/bin/python -u /opt/lh/node.py
+EnvironmentFile=-/run/lh-model
+ExecStart=/usr/local/bin/python -u /opt/lh/node.py $MODEL_ARGS
 Restart=on-failure
 RestartSec=5
-StandardOutput=journal+console
-StandardError=journal+console
+StandardOutput=journal
+StandardError=journal
 NoNewPrivileges=true
 ProtectSystem=strict
 ReadWritePaths=/home/station

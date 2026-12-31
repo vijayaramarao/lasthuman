@@ -1,0 +1,49 @@
+<!doctype html><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1">
+<title>Last Human OS · Direct call</title>
+<style>
+body{background:#101b1b;color:#f6f3e9;max-width:820px;margin:6vh auto;padding:0 5%;font:16px/1.6 system-ui}strong{color:#ff934e;letter-spacing:.14em}button,textarea{font:inherit;border-radius:8px;border:1px solid #52706b;background:#203835;color:white;padding:.55em;margin:4px 0}textarea{display:block;width:96%;height:3em}button:first-of-type{background:#ff934e;color:#111}video{background:#090e0e;width:48%;max-height:32vh}#talk{touch-action:none;user-select:none}#state{color:#7be6be}
+</style>
+<strong>LAST HUMAN OS / CALL</strong>
+<h1>Direct call</h1>
+<p>Both devices need a reachable IP path and this page in a secure browser context. Exchange codes privately with a verified contact. They contain network details. No cloud relay.</p>
+<video id="remote" playsinline autoplay controls></video>
+<video id="selfView" playsinline muted autoplay></video>
+<div id="state" role=status>Ready · microphone starts muted</div>
+<label><input type=checkbox id=cam> Include camera</label>
+<div><button id=invite>Start call</button> <button id=answer>Answer pasted offer</button> <button id=finish>Apply pasted answer</button></div>
+<textarea id=inbox placeholder="Paste the other device’s code here"></textarea>
+<textarea id=out readonly placeholder="Your code will appear here"></textarea>
+<button id=copy>Copy my code</button> <button id=talk>Hold to talk</button> <button id=mic>Unmute</button> <button id=video>Camera off</button> <button id=end>Hang up</button>
+<script>
+const $=id=>document.getElementById(id), report=t=>$('state').textContent=t;
+let pc,stream,openMic=false,epoch=0;
+function mute(){openMic=false;stream?.getAudioTracks().forEach(t=>t.enabled=false);$('mic').textContent='Unmute'}
+function stop(){epoch++;mute();stream?.getTracks().forEach(t=>t.stop());pc?.close();pc=stream=null;
+ $('selfView').srcObject=$('remote').srcObject=null;$('out').value=$('inbox').value='';report('Ended')}
+function read(type){let d=JSON.parse($('inbox').value);if(d.type!==type||typeof d.sdp!=='string')throw Error('Wrong code');return d}
+async function start(join){
+ if(pc)return;
+ const n=++epoch;
+ try{
+ const offer=join?read('offer'):null;
+ const p=pc=new RTCPeerConnection({iceServers:[]});
+ p.ontrack=e=>{if(n===epoch)$('remote').srcObject=e.streams[0]};
+ p.onconnectionstatechange=()=>{if(n!==epoch)return;const s=p.connectionState;if(['failed','disconnected'].includes(s))stop();report(s)};
+ p.onicecandidate=e=>{if(n===epoch&&!e.candidate){$('out').value=JSON.stringify(p.localDescription);report('Share your '+p.localDescription.type+' code privately')}};
+ const media=await navigator.mediaDevices.getUserMedia({audio:true,video:$('cam').checked});
+ if(n!==epoch){media.getTracks().forEach(t=>t.stop());return}
+ stream=media;mute();$('selfView').srcObject=media;
+ if(offer)await p.setRemoteDescription(offer);
+ media.getTracks().forEach(t=>p.addTrack(t,media));
+ await p.setLocalDescription(join?await p.createAnswer():await p.createOffer());
+ }catch(e){if(n===epoch){stop();report(e.message)}}}
+$('invite').onclick=()=>start(false);$('answer').onclick=()=>start(true);
+$('finish').onclick=async()=>{try{await pc.setRemoteDescription(read('answer'))}catch(e){report(e.message)}};
+$('copy').onclick=async()=>{try{await navigator.clipboard.writeText($('out').value)}catch{$('out').select()}};
+$('end').onclick=stop;
+$('mic').onclick=()=>{if(!stream)return;if(openMic)return mute();openMic=true;stream.getAudioTracks()[0].enabled=true;$('mic').textContent='Mute'};
+$('talk').onpointerdown=e=>{if(!stream)return;mute();e.target.setPointerCapture(e.pointerId);stream.getAudioTracks()[0].enabled=true};
+for(const k of ['pointerup','pointercancel','lostpointercapture'])$('talk').addEventListener(k,mute);
+$('video').onclick=()=>stream?.getVideoTracks().forEach(t=>t.stop());
+window.onblur=mute;document.onvisibilitychange=mute;window.onpagehide=stop;
+</script>

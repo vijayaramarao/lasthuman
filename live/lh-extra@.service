@@ -1,0 +1,14 @@
+[Unit]
+Description=Last Human OS optional %i
+[Service]
+User=station
+SupplementaryGroups=dialout plugdev
+WorkingDirectory=/home/station
+ExecStart=/usr/local/bin/receiver %i
+PrivateNetwork=yes
+PrivateTmp=yes
+NoNewPrivileges=yes
+ProtectSystem=strict
+ReadWritePaths=/home/station
+RuntimeDirectory=lh-%i
+RuntimeDirectoryMode=0700

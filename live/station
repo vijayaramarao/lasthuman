@@ -1,6 +1,8 @@
-FROM lh-live-base
-COPY *.py LICENSE NOTICE LICENSING.md /opt/lh/
+FROM lh-extras
+RUN apt-get update && apt-get install -y --no-install-recommends grub2-common e2fsprogs diffutils xserver-xorg-video-vesa libpam-systemd dbus-x11 openbox && rm -rf /var/lib/apt/lists/*
+COPY *.py seq.png live/*.html LICENSE NOTICE LICENSING.md /opt/lh/
 COPY LICENSES /opt/lh/LICENSES
-COPY live/lh.service /etc/systemd/system/
-COPY live/panel /usr/local/bin/
-RUN useradd -m station && chmod 700 /home/station && chmod +x /usr/local/bin/panel && systemctl enable lh.service NetworkManager && mkdir -p /etc/systemd/system/getty@tty1.service.d && printf '[Service]\nExecStart=\nExecStart=-/sbin/agetty --autologin root --noclear %%I linux\n' >/etc/systemd/system/getty@tty1.service.d/local.conf && passwd -l root && echo 'exec /usr/local/bin/panel' > /root/.bash_profile && truncate -s0 /etc/machine-id && echo last-human >/etc/hostname
+COPY live/*.service /etc/systemd/system/
+COPY live/panel live/receiver live/storage live/gui live/xsession /usr/local/bin/
+RUN sed -i 's|/dev/radio|/dev/ttyACM0|;s|/out/status.json|/home/station/radio/status.json|' /opt/lh/bridge.py && sed -i 's|zima-aprs|127.0.0.1|;s|/out/status.json|/home/station/aprs/status.json|' /opt/lh/aprs_rx.py && useradd -m station && useradd -m -G audio,video viewer && install -d -m700 -o station -g station /home/station /home/station/radio /home/station/aprs && chmod +x /usr/local/bin/panel /usr/local/bin/receiver /usr/local/bin/storage /usr/local/bin/gui /usr/local/bin/xsession
+RUN systemctl enable lh.service NetworkManager && mkdir -p /etc/systemd/system/getty@tty1.service.d && printf '[Service]\nExecStart=\nExecStart=-/sbin/agetty --autologin root --noclear %%I linux\n' >/etc/systemd/system/getty@tty1.service.d/local.conf && passwd -l root && echo 'exec /usr/local/bin/panel' > /root/.bash_profile && truncate -s0 /etc/machine-id && echo last-human >/etc/hostname

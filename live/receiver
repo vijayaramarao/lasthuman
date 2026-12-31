@@ -1,0 +1,16 @@
+#!/bin/bash
+set -eu
+cd /home/station
+case "$1" in
+ mesh) exec /usr/local/bin/python /opt/lh/bridge.py ;;
+ aprs)
+ # Private network namespace: Dire Wolf's KISS port is not visible on the LAN.
+ printf 'ADEVICE stdin null\nARATE 24000\nACHANNELS 1\nCHANNEL 0\nMODEM 1200\nAGWPORT 0\nKISSPORT 8001\n' > /tmp/rx.conf
+ /usr/local/bin/python /opt/lh/aprs_rx.py &
+ rtl_fm -f 145.175M -s 24000 -g 0 - | direwolf -c /tmp/rx.conf -t 0
+ ;;
+ ai) export LD_LIBRARY_PATH=/opt/llama
+ cp /opt/runtime/ld-linux-x86-64.so.2 /run/lh-ai/
+ ln -sf /opt/llama/libggml-cpu-*.so /run/lh-ai/
+ exec /run/lh-ai/ld-linux-x86-64.so.2 --library-path /opt/llama:/opt/runtime /opt/llama/llama-server -m /run/live/medium/live/model.gguf --host /run/lh-ai/ai.sock -c 2048 -t 2 -np 1 --no-webui --no-warmup ;;
+esac

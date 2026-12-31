@@ -10,4 +10,5 @@ cp boot/vmlinuz-* /iso/live/vmlinuz
 cp boot/initrd.img-* /iso/live/initrd
 cp /src/grub.cfg /iso/boot/grub/
 mksquashfs . /iso/live/filesystem.squashfs -processors 2 -no-progress -comp zstd -Xcompression-level 4 -e boot
+if test -s /model.gguf; then cp /model.gguf /iso/live/model.gguf; fi
 grub-mkrescue -o /out/last-human-os-amd64.iso /iso -- -volid LHOS

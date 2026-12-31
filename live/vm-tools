@@ -1,0 +1,2 @@
+FROM lh-live-tools
+RUN apt-get install -y --no-install-recommends qemu-system-x86 ovmf seabios qemu-utils && pip install pillow
