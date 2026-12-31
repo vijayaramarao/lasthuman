@@ -80,3 +80,5 @@ progress{display:block;width:90%;margin:12px 0}
 :focus-visible{outline:3px solid #48a6ff;outline-offset:4px}
 @media(max-width:850px){.cases{grid-template-columns:1fr}.trail{grid-template-columns:repeat(2,1fr);gap:12px}}
 @media(min-width:851px) and (max-width:1100px){.grid h2{font-size:4.6vw}}
+
+#os figure{margin:0;min-width:0}#os img{display:block;width:100%;height:auto;border:1px solid #505c55;border-radius:8px}#os figcaption{margin-top:16px;color:#bfcbc5;font-size:14px}#os .actions{flex-wrap:wrap}#os .grid>*{min-width:0}#os a:not(.btn){color:#ff995c}

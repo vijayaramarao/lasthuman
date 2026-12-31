@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="en"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Last Human — Offline messaging, files and local AI over Reticulum</title>
+<title>Last Human OS — A bootable Reticulum station for local communication</title>
 <meta name="description" content="Turn a Linux computer into a local messaging hub. Exchange files, search field notes and ask a local AI from Android over Wi-Fi, without internet access.">
 <meta name="theme-color" content="#0c1111"><link rel="canonical" href="https://lasthuman.co/">
 <meta property="og:title" content="Last Human — Stay connected when the internet goes dark.">
@@ -9,15 +9,25 @@
 <link rel="icon" href="mark.svg"><link rel="stylesheet" href="style.css">
 </head><body>
 <header><nav><a class="brand" href="./"><img src="mark.svg" alt="" width="36" height="36">LAST HUMAN</a>
-<a href="#why">Why</a><a href="#learn">Learn</a><a href="#roadmap">Roadmap</a><a href="#setup">Quick start</a><a class="git" href="https://github.com/vijayaramarao/lasthuman">GitHub ↗</a></nav></header>
+<a href="#os">OS preview</a><a href="#learn">Learn</a><a href="#roadmap">Roadmap</a><a href="#setup">Quick start</a><a class="git" href="https://github.com/vijayaramarao/lasthuman">GitHub ↗</a></nav></header>
 <main>
 <div class="hero"><div class="wrap">
-<div class="label"><i></i> RETICULUM &nbsp; / &nbsp; RADIO EDITION 0.3.0</div>
+<div class="label"><i></i> RETICULUM &nbsp; / &nbsp; LAST HUMAN OS · PREVIEW 1</div>
 <h1>WHEN THE INTERNET<br>GOES DARK<span>.</span><br><span>STAY CONNECTED.</span></h1>
-<p>Turn a Linux computer into a local hub for your Android phone. Send messages, share files and ask a local AI over Wi-Fi. No internet required after setup.</p>
-<div class="actions"><a class="btn" href="#setup">Get started <b>↓</b></a><a class="btn alt" href="#demo">Try the demo <b>↗</b></a></div>
+<p>Boot a spare computer from USB. Connect your Android phone over local Wi-Fi. Practise a check-in before you lose mobile service.</p>
+<div class="actions"><a class="btn" href="#os">Try Last Human OS <b>↓</b></a><a class="btn alt" href="#demo">Try the demo <b>↗</b></a></div>
 </div></div>
 <div class="wrap trail"><a href="#why">Our mission</a><a href="#learn">7-day field guide</a><a href="#links">Networks</a><a href="#roadmap">Contribute</a></div>
+<section id="os"><div class="wrap grid">
+<div><div class="label">LIVE USB &nbsp; / &nbsp; x86-64 · PREVIEW 1</div>
+<h2>ONE USB.<br><span>ONE LOCAL LINK.</span></h2>
+<p>Keep your usual apps. Learn one way to reach each other without them. Start with a spare PC, a powered router and a phone. No radio or disk installation needed.</p>
+<p>Try <code>/ping</code> in Sideband, then ask someone else to retrieve a power outage guide with <code>/find power</code>. Can they do it without you?</p>
+<div class="actions"><a class="btn" href="https://github.com/vijayaramarao/lasthuman/blob/main/OS.md">First boot guide ↗</a><a href="https://github.com/vijayaramarao/lasthuman/releases/tag/v0.4.0-preview.1">ISO &amp; checksum · 844 MiB ↗</a></div>
+<p>Unsigned UEFI preview. Flashing erases the USB. Use a trusted test PC: the local console has administrator access. No AI model included.</p></div>
+<figure><a href="station.webp"><img src="station.webp" width="1280" height="800" alt="Last Human OS desktop with Messages, Direct call and Network panels"></a>
+<figcaption>Actual preview running in an offline virtual machine. Physical hardware results welcome. <a href="https://github.com/vijayaramarao/lasthuman/issues/new?template=field-test.md">Share your test ↗</a></figcaption></figure>
+</div></section>
 <section id="why"><div class="wrap grid">
 <div><div class="label">A NOTE FROM BRISBANE</div>
 <h2>WHO CAN SWITCH<br>OFF YOUR<br><span>CONVERSATION?</span></h2>
@@ -83,10 +93,10 @@ cd lasthuman-0.3.0 &amp;&amp;
 <details><summary>Can I contribute?</summary><p>Yes. Read the <a href="https://github.com/vijayaramarao/lasthuman/blob/main/LICENSING.md">licences</a> and <a href="https://github.com/vijayaramarao/lasthuman/issues">open issues</a>. Original code is Apache 2.0. Reticulum and LXMF have separate terms.</p></details>
 </div></div></section><section id="roadmap"><div class="wrap grid">
 <div><div class="label">04 &nbsp; / &nbsp; BUILD WITH US</div><h2>THE NEXT TEST<br><span>IS YOURS.</span></h2>
-<p>A failed first install tells us something our own hardware can’t. Tell us where you got stuck, or help someone else get their first reply.</p>
+<p>Help another household get its first reply. Translate a step, lend a test bench, host a radio club drill or <a href="https://github.com/vijayaramarao/lasthuman/issues/new?template=field-test.md">report a failed boot</a>. Tell us what you tried, not your private keys or location.</p>
 <div class="actions"><a class="btn" href="https://github.com/vijayaramarao/lasthuman/blob/main/CONTRIBUTING.md">Contribute ↗</a><a href="https://github.com/vijayaramarao/lasthuman/blob/main/ROADMAP.md">Full roadmap ↗</a></div></div>
-<div><h3>Now · Radio Edition</h3><p>Local messaging, files, ten experimental modules and receive-only APRS. <a href="#links">See what was tested.</a></p>
-<h3>Next · Prove the fallback</h3><p>Independent no-internet trials, recovery after restarts and interrupted file transfers. A fallback matters only if someone else can use it.</p>
+<div><h3>Now · OS Preview 1 and Linux v0.3.0</h3><p>Local messaging, files, ten experimental modules and receive-only APRS. <a href="#links">See what was tested.</a></p>
+<h3>Next · Prove the fallback</h3><p>Independent offline trials, safer sign-in, signed releases and real-device call tests. A fallback matters only if someone else can use it.</p>
 <h3>Then · Test the distance</h3><p>Two-radio field trials and explicit forwarding controls before we connect networks. Range claims need real measurements.</p></div>
 </div></section></main>
 <footer class="wrap">© 2026 VijayaRamaraoBANDLA · Last Human &nbsp; / &nbsp; <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0 docs</a> · <a href="fonts.txt">Fonts</a></footer>

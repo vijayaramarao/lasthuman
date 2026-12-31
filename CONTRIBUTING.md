@@ -2,6 +2,17 @@
 
 No radio, coding experience or public location required. A failed installation with clear steps is useful evidence.
 
+## Support the OS preview
+
+A useful contribution can be a single sentence: “I followed step 5 and couldn’t tell which address to enter.” [Run the USB drill](OS.md), then [file a field report](https://github.com/vijayaramarao/lasthuman/issues/new?template=field-test.md). Tell us what failed as well as what worked.
+
+- **Families and schools:** try the instructions in pairs. Suggest clearer words or translate a step.
+- **Radio clubs:** help organise a two-node trial. Record link settings and aggregate delivery counts, not locations or identities.
+- **IT teams:** lend a test bench or time for a supervised drill on an isolated network. Share a sanitised recovery checklist.
+- **Developers:** start with keyboard navigation, clearer call setup or hardware compatibility reports. Describe the smallest reproducible case before proposing a change.
+
+To offer testing time, equipment access or a workshop, open an issue titled “Support offer” describing the resource, not personal contact or shipping details. No payment is required. If the project helps you, star it and teach one other person the drill.
+
 ## Choose a first contribution
 
 - **Ten minutes:** try the [demo](https://lasthuman.co/#demo) on a small screen or with a keyboard. Report one confusing instruction and suggest a replacement.

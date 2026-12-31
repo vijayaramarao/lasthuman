@@ -25,3 +25,7 @@ before use or redistribution and retain them with copies. The project uses
 an existing model for inference; it does not train models. Do not describe
 the entire installed stack as OSI-approved. Other dependencies, Sideband
 and optional inference runtimes and models retain their own terms.
+
+## Live USB distribution
+
+The ISO is a collection, not a single Apache-licensed work. Debian, Chromium, radio tools, fonts, Python packages, llama.cpp and runtime libraries keep their own terms. The release includes a separate third-party-notices archive with inventories and source locations. See also /usr/share/doc in the live system and the build recipes under live/. No Llama model weights are distributed in Preview 1.

@@ -1,4 +1,10 @@
-# Last Human · Radio Edition
+# Last Human · Communications you can run yourself
+
+**New: [Last Human OS · Preview 1](https://github.com/vijayaramarao/lasthuman/releases/tag/v0.4.0-preview.1)** — boot a spare PC from USB, pair an Android phone and try a local check-in. [Start here](OS.md) · [Report a result](https://github.com/vijayaramarao/lasthuman/issues/new?template=field-test.md) · [Help build it](CONTRIBUTING.md)
+
+![Last Human OS dashboard booted in an offline VM](site/station.webp)
+
+## Already running Linux?
 
 **If the internet goes down, can your phone still reach the computer across the room?**
 

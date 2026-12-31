@@ -2,6 +2,18 @@
 
 Our measure of progress is whether someone else can keep a useful service running without its original operator. These are priorities, not delivery dates.
 
+## Last Human OS · public preview
+
+[Preview 1](OS.md) is for testing, not a dependable emergency service. The next milestones depend on evidence rather than calendar dates.
+
+1. **Make the first reply repeatable.** Test a spare PC against Sideband with both internet routes disabled. Publish a compatibility list, including failures. Success means a second operator can repeat the drill from the guide.
+2. **Protect the station.** Replace automatic administrator access, verify backup restoration on another machine and introduce signed, repeatable releases with rollback. A checksum alone cannot authenticate a publisher.
+3. **Make calling practical.** Replace manual signalling with expiring invitations and verify audio, camera permissions, mute and hang-up on real phones. Keep short messages available when media fails.
+4. **Test beyond one room.** Compare local Wi-Fi, compatible RNode paths and opt-in gateways. Publish measured results, not predicted range. Never silently relay private messages onto public radio.
+5. **Make it teachable.** Pilot accessible, translated field guides and low-power kits with community groups before broader deployments.
+
+[Offer a test or a contribution](CONTRIBUTING.md)
+
 ## Available in [v0.3.0](https://github.com/vijayaramarao/lasthuman/releases/tag/v0.3.0)
 
 Android ↔ Linux messaging on a home LAN, local AI, notes and file retrieval, check-ins, simulated outages, host and USB telemetry, staged Git bundles, receive-only APRS and regional maps. [What we actually tested](INSTALL.md) distinguishes phone trials from automated tests.

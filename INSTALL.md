@@ -1,3 +1,5 @@
+> **Looking for the bootable USB?** Use the [OS preview guide](OS.md). This page covers the Linux service.
+
 # Last Human v0.3.0
 
 Run a private LXMF responder on a Linux computer and reach it from
