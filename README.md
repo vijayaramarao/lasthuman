@@ -212,3 +212,10 @@ reported locations at 0.2 degree resolution for the last hour, not radio
 range. The receiver uses Pillow 13.0.0 and a bundled Natural Earth 1:10m
 land outline (public domain). No tile requests. Upstream decoder logging
 is independent of this map.
+
+Map windows: /aprs map (1h), /aprs map 6h, /aprs map 24h.
+Activity counts reports, not unique stations. W indicates a weather
+packet with a reported position. New times use Brisbane AEST. The alert
+peer can use /daily on, /daily off or /daily for observation summaries
+queued from 18:00 Brisbane time when reachable. Counts start at activation
+and cover the interval since the previous queued report.

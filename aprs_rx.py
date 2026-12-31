@@ -48,6 +48,7 @@ def monitor(sock, path):
     grid = path.with_name("grid.json")
     cells = json.loads(grid.read_text()) if grid.exists() else {}
     refreshed = 0
+    cells = {k:[[v,False]] if isinstance(v,int) else v for k,v in cells.items()}
     stations = {}
     kinds = {}
     history = path.with_name("weather.json")
@@ -68,12 +69,12 @@ def monitor(sock, path):
                     count += 1
                     source, kind, area, values = result
                     if area:
-                        cells[area] = int(time.time())
+                        cells.setdefault(area, []).append([int(time.time()),kind=="weather"])
                         refreshed = 0
                     stations[source] = time.monotonic()
                     kinds[kind] = kinds.get(kind, 0) + 1
                     if values:
-                        weather = time.strftime("%d %b %H:%M UTC ",time.gmtime()) + values
+                        weather = time.strftime("%d %b %H:%M AEST ",time.gmtime(time.time()+36000)) + values
                         readings = [weather] + readings[:19]
                         temp = history.with_suffix(".tmp")
                         temp.write_text(json.dumps(readings))
@@ -87,11 +88,12 @@ def monitor(sock, path):
                     buf.append(byte)
         if time.time()-refreshed > 60:
             refreshed = time.time()
-            cells = {k:v for k,v in cells.items() if refreshed-v < 3600}
+            cells = {k: [r for r in rows if refreshed-r[0]<86400] for k,rows in cells.items() if rows and refreshed-rows[-1][0]<86400}
             temp = grid.with_suffix(".tmp")
             temp.write_text(json.dumps(cells))
             temp.replace(grid)
-            atlas.draw(path.parent, cells)
+            for hours in (1,6,24):
+                atlas.draw(path.parent, atlas.window(cells, refreshed, hours), hours)
         stations = {k:v for k,v in stations.items() if time.monotonic()-v < 900}
         tmp = path.with_suffix(".tmp")
         tmp.write_text(json.dumps(dict(updated=time.time(), count=count, weather=weather, stations=len(stations), types=kinds)))

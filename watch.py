@@ -20,7 +20,7 @@ class Watch:
     def record(self, event):
         with self.lock:
             self.counts[event] += 1
-            self.events.appendleft(time.strftime("%H:%M:%S UTC", time.gmtime()) + "   " + event)
+            self.events.appendleft(time.strftime("%H:%M:%S AEST", time.gmtime(time.time()+36000)) + "   " + event)
 
     def snapshot(self):
         stats = self.network.get_interface_stats()
@@ -43,8 +43,8 @@ class Watch:
                 if self.headers.get("Host") not in (
                         f"127.0.0.1:{self.server.server_port}", f"localhost:{self.server.server_port}"):
                     return self.send_error(403)
-                if self.path == "/map.webp":
-                    image = map_bytes()
+                if self.path in ("/map.webp","/map6.webp","/map24.webp"):
+                    image = map_bytes(self.path[4:-5])
                     if not image:
                         return self.send_error(404)
                     self.send_response(200)
@@ -96,7 +96,7 @@ table{{width:100%;text-align:left;overflow-wrap:anywhere}}td,th{{padding:9px 2px
 <table><tr><th>Link</th><th>State</th><th>RX bytes</th><th>TX bytes</th></tr>
 {rows or '<tr><td colspan="4">No interfaces configured</td></tr>'}</table>
 <h2>Radio · USB monitor</h2><p>{escape(data["radio"])}</p><h2>APRS · Receive only</h2><p>{escape(data["aprs"])}</p>
-<p>{escape(data["stations"])}</p><p>{escape(data["types"])}</p><pre>{escape(data["weather"])}</pre><p>{escape(data["history"])}</p><a style="color:#ff843f" href="/map.webp">Open regional APRS map</a><h2>Recent events</h2><pre>{events}</pre></html>"""
+<p>{escape(data["stations"])}</p><p>{escape(data["types"])}</p><pre>{escape(data["weather"])}</pre><p>{escape(data["history"])}</p><a style="color:#ff843f" href="/map.webp">Map 1h</a> · <a style="color:#ff843f" href="/map6.webp">6h</a> · <a style="color:#ff843f" href="/map24.webp">24h</a><h2>Recent events</h2><pre>{events}</pre></html>"""
 
 
 def radio_status():
@@ -133,8 +133,8 @@ def aprs_status(weather=False):
     return "APRS receiver offline. Waiting for Dire Wolf."
 
 
-def map_bytes():
-    path = Path("aprs/map.webp")
+def map_bytes(suffix=""):
+    path = Path(f"aprs/map{suffix}.webp")
     try:
         if time.time()-path.stat().st_mtime < 125:
             return path.read_bytes()

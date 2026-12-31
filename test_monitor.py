@@ -31,3 +31,19 @@ class Monitor(unittest.TestCase):
             (root/"aprs").mkdir()
             (root/"aprs/status.json").write_text('{"updated":100,"count":8}')
             self.assertFalse(monitor.sample(root,150))
+
+    def test_daily(self):
+        with TemporaryDirectory() as d:
+            folder=Path(d)
+            (folder/"alert-peer").write_text("01")
+            monitor.settings(b"\x01","/daily on",folder)
+            send=Mock(return_value=True)
+            monitor.daily({},send,folder,28799)
+            send.assert_not_called()
+            for t in (28800,28801):
+                monitor.daily({"aprs":{"total":4}},send,folder,t)
+            send.assert_called_once()
+            self.assertIn("APRS 4",send.call_args.args[1])
+            monitor.settings(b"\x01","/daily off",folder)
+            monitor.daily({},send,folder,115200)
+            send.assert_called_once()

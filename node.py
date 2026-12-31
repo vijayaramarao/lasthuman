@@ -24,7 +24,7 @@ import RNS
 
 START = time.monotonic()
 BUSY = threading.Lock()
-HELP = "/ping /history /aprs /git /home /rescue /lab /radio /status /storage /network /uptime /help /ask <question> /forget /drop /files /library /find <words>"
+HELP = "/ping /daily /history /aprs /git /home /rescue /lab /radio /status /storage /network /uptime /help /ask <question> /forget /drop /files /library /find <words>"
 
 
 class Memory:
@@ -90,6 +90,8 @@ def answer(message, allowed, model, watch=None, memory=None):
         return lab.command(prompt, lambda q: infer("Reply in one sentence under 18 words: " + q, model, None, message.source_hash) if model else "AI disabled.")
     if prompt == "/home" or prompt.startswith("/home "):
         return home.summary(prompt)
+    if prompt in ("/daily", "/daily off", "/daily on"):
+        return monitor.settings(message.source_hash, prompt)
     if prompt == "/history":
         return monitor.summary()
     if prompt in ("/aprs stations", "/aprs types", "/aprs history"):
@@ -182,10 +184,11 @@ def main():
     def receive(message):
         allowed = console.allowed
         watch.record("Accepted" if message.signature_validated and message.source_hash in allowed else "Rejected")
-        if message.signature_validated and message.source_hash in allowed and message.content.strip()==b"/aprs map":
-            image = map_bytes()
+        if message.signature_validated and message.source_hash in allowed and message.content.strip() in (b"/aprs map", b"/aprs map 1h", b"/aprs map 6h", b"/aprs map 24h"):
+            hours = {b"6h":"6", b"24h":"24"}.get(message.content.strip().split()[-1],"1")
+            image = map_bytes("" if hours=="1" else hours)
             if image:
-                send(message.source.identity, "APRS · last hour · approximate reported areas",
+                send(message.source.identity, f"APRS · last {hours}h · approximate reported areas",
                      {LXMF.FIELD_IMAGE: ["webp", image]})
             else:
                 send(message.source.identity, "No fresh APRS map available.")

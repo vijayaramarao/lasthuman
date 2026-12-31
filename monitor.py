@@ -14,7 +14,7 @@ def load(path):
 
 
 def timestamp(t):
-    return time.strftime("%d %b %H:%M:%S UTC", time.gmtime(t))
+    return time.strftime("%d %b %H:%M:%S AEST", time.gmtime(t+36000))
 
 
 def sample(root=Path("."), now=None):
@@ -74,7 +74,42 @@ def notify(state, deliver, folder=Path(".state")):
 def run(deliver):
     while True:
         try:
-            notify(sample(), deliver)
+            state = sample()
+            notify(state, deliver)
+            daily(state, deliver)
         except Exception as error:
             print("Radio monitor:",type(error).__name__,flush=True)
         time.sleep(5)
+
+
+def settings(peer, command, folder=Path(".state")):
+    target = folder/"alert-peer"
+    if not target.exists() or target.read_text().strip() != peer.hex():
+        return "Daily reports are for the configured alert peer."
+    flag = folder/"daily-enabled"
+    if command == "/daily on":
+        flag.touch(mode=0o600)
+    elif command == "/daily off":
+        flag.unlink(missing_ok=True)
+    return "Daily report: 18:00 Brisbane." if flag.exists() else "Daily report off."
+
+
+def daily(state, deliver, folder=Path(".state"), now=None):
+    if not (folder/"daily-enabled").exists():
+        return
+    now = int(time.time()) if now is None else now
+    day, seconds = divmod(now+36000,86400)
+    path = folder/"daily.json"
+    previous = load(path)
+    totals = [state.get(k,{}).get("total",0) for k in ("aprs","radio")]
+    if previous:
+        if seconds < 18*3600 or previous["sent"] >= day:
+            return
+        peer = bytes.fromhex((folder/"alert-peer").read_text().strip())
+        counts = [max(0,a-b) for a,b in zip(totals,previous["totals"])]
+        body = f"Radio observations since {timestamp(previous['at'])}: APRS {counts[0]}, Mesh {counts[1]}. /aprs map 24h"
+        if not deliver(peer,body):
+            return
+    tmp = path.with_suffix(".tmp")
+    tmp.write_text(json.dumps(dict(at=now, totals=totals, sent=day if previous else day-1)))
+    tmp.replace(path)
