@@ -97,3 +97,16 @@ def radio_status():
                 f"RX packets: {data['packets']}." + signal)
     except (OSError, ValueError, KeyError, TypeError):
         return "Radio observer unavailable."
+
+
+def aprs_status(weather=False):
+    try:
+        with open("aprs/status.json") as stream:
+            data = json.load(stream)
+        if 0 <= time.time()-data["updated"] < 12:
+            if weather:
+                return "Last APRS weather: " + (data["weather"] or "none received this session.")
+            return f"APRS receive only. Dire Wolf connected. Decoded this session: {data['count']}. /aprs wx"
+    except (OSError, ValueError, KeyError, TypeError):
+        pass
+    return "APRS receiver offline. Waiting for Dire Wolf."

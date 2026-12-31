@@ -14,7 +14,7 @@ import threading
 import json
 import os
 from pathlib import Path
-from watch import Watch, radio_status
+from watch import Watch, radio_status, aprs_status
 from console import Console
 import urllib.request
 import LXMF
@@ -23,7 +23,7 @@ import RNS
 
 START = time.monotonic()
 BUSY = threading.Lock()
-HELP = "/ping /git /home /rescue /lab /radio /status /storage /network /uptime /help /ask <question> /forget /drop /files /library /find <words>"
+HELP = "/ping /aprs /git /home /rescue /lab /radio /status /storage /network /uptime /help /ask <question> /forget /drop /files /library /find <words>"
 
 
 class Memory:
@@ -89,6 +89,8 @@ def answer(message, allowed, model, watch=None, memory=None):
         return lab.command(prompt, lambda q: infer("Reply in one sentence under 18 words: " + q, model, None, message.source_hash) if model else "AI disabled.")
     if prompt == "/home" or prompt.startswith("/home "):
         return home.summary(prompt)
+    if prompt in ("/aprs", "/aprs wx"):
+        return aprs_status(prompt.endswith(" wx"))
     if prompt == "/radio":
         return radio_status()
     if prompt == "/ping":

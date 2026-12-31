@@ -177,3 +177,14 @@ On a trusted machine with Git:
 For custom bundles use lowercase names like project.bundle and keep each
 under 256 KiB. Core never executes Git or accepts remote pushes. Run
 LH_TEST_GIT=1 .venv/bin/python smoke.py to exercise the complete transfer.
+
+### Optional APRS receive gateway
+
+Build with docker build -f Aprs.Dockerfile -t lh-aprs . and run on the
+same private Docker network as Dire Wolf (alias zima-aprs, KISS TCP 8001).
+Mount data/aprs at /out writable by the container user. Core reads that
+directory at /data/aprs. /aprs reports session counts; /aprs wx reports
+the most recently received weather values and UTC receipt time. Reports
+are unverified. No positions, callsigns or message bodies are exported.
+No RF transmission or APRS-IS forwarding. Test with aprslib==0.7.2 and
+python aprs_check.py. Keep the KISS port private.
