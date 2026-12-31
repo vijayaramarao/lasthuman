@@ -205,3 +205,10 @@ decoded packets by category. /aprs history returns the latest three
 unverified weather readings from 20 stored summaries. Watch shows these
 locally. Receiver summaries omit callsigns, coordinates and packet bodies;
 the upstream Dire Wolf service has its own logging configuration.
+
+/aprs map sends a local WebP map of SE Queensland and northern NSW to
+approved peers. Watch serves /map.webp on loopback. Orange cells show
+reported locations at 0.2 degree resolution for the last hour, not radio
+range. The receiver uses Pillow 13.0.0 and a bundled Natural Earth 1:10m
+land outline (public domain). No tile requests. Upstream decoder logging
+is independent of this map.

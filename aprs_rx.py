@@ -4,6 +4,7 @@ import socket
 import time
 from pathlib import Path
 import aprslib
+import atlas
 
 
 def decode(frame):
@@ -35,7 +36,7 @@ def decode(frame):
     kind = "weather" if wx else "position" if "latitude" in parsed else {
         "message":"message", "status":"status", "telemetry":"telemetry"
     }.get(parsed.get("format"), "other")
-    return addresses[1], kind, ", ".join(f"{wx[k]:.1f}{unit}" for k,unit in
+    return addresses[1], kind, atlas.cell(parsed), ", ".join(f"{wx[k]:.1f}{unit}" for k,unit in
                      (("temperature"," C"),("humidity","% RH"),("pressure"," hPa"))
                      if isinstance(wx.get(k), (float,int)))
 
@@ -44,6 +45,9 @@ def monitor(sock, path):
     sock.settimeout(3)
     count = 0
     weather = ""
+    grid = path.with_name("grid.json")
+    cells = json.loads(grid.read_text()) if grid.exists() else {}
+    refreshed = 0
     stations = {}
     kinds = {}
     history = path.with_name("weather.json")
@@ -62,7 +66,10 @@ def monitor(sock, path):
                 result = decode(buf) if active else None
                 if result is not None:
                     count += 1
-                    source, kind, values = result
+                    source, kind, area, values = result
+                    if area:
+                        cells[area] = int(time.time())
+                        refreshed = 0
                     stations[source] = time.monotonic()
                     kinds[kind] = kinds.get(kind, 0) + 1
                     if values:
@@ -78,6 +85,13 @@ def monitor(sock, path):
                     active = False
                 else:
                     buf.append(byte)
+        if time.time()-refreshed > 60:
+            refreshed = time.time()
+            cells = {k:v for k,v in cells.items() if refreshed-v < 3600}
+            temp = grid.with_suffix(".tmp")
+            temp.write_text(json.dumps(cells))
+            temp.replace(grid)
+            atlas.draw(path.parent, cells)
         stations = {k:v for k,v in stations.items() if time.monotonic()-v < 900}
         tmp = path.with_suffix(".tmp")
         tmp.write_text(json.dumps(dict(updated=time.time(), count=count, weather=weather, stations=len(stations), types=kinds)))

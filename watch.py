@@ -43,6 +43,17 @@ class Watch:
                 if self.headers.get("Host") not in (
                         f"127.0.0.1:{self.server.server_port}", f"localhost:{self.server.server_port}"):
                     return self.send_error(403)
+                if self.path == "/map.webp":
+                    image = map_bytes()
+                    if not image:
+                        return self.send_error(404)
+                    self.send_response(200)
+                    self.send_header("Content-Type","image/webp")
+                    self.send_header("Cache-Control","no-store")
+                    self.send_header("Content-Length",str(len(image)))
+                    self.end_headers()
+                    self.wfile.write(image)
+                    return
                 console = self.path.partition("?")[0] == "/console"
                 if not console and self.path not in ("/", "/status"):
                     return self.send_error(404)
@@ -54,7 +65,7 @@ class Watch:
                 body = self.server.console.page(self.path).encode() if console else (render(data) if html else json.dumps(data)).encode()
                 self.send_response(200)
                 self.send_header("Content-Type", ("text/html" if html else "application/json") + "; charset=utf-8")
-                self.send_header("Content-Security-Policy", "default-src 'none'; style-src 'unsafe-inline'; frame-ancestors 'none'")
+                self.send_header("Content-Security-Policy", "default-src 'none'; style-src 'unsafe-inline'; img-src 'self'; frame-ancestors 'none'")
                 self.send_header("Cache-Control", "no-store")
                 self.send_header("Content-Length", str(len(body)))
                 self.end_headers()
@@ -85,7 +96,7 @@ table{{width:100%;text-align:left;overflow-wrap:anywhere}}td,th{{padding:9px 2px
 <table><tr><th>Link</th><th>State</th><th>RX bytes</th><th>TX bytes</th></tr>
 {rows or '<tr><td colspan="4">No interfaces configured</td></tr>'}</table>
 <h2>Radio · USB monitor</h2><p>{escape(data["radio"])}</p><h2>APRS · Receive only</h2><p>{escape(data["aprs"])}</p>
-<p>{escape(data["stations"])}</p><p>{escape(data["types"])}</p><pre>{escape(data["weather"])}</pre><p>{escape(data["history"])}</p><h2>Recent events</h2><pre>{events}</pre></html>"""
+<p>{escape(data["stations"])}</p><p>{escape(data["types"])}</p><pre>{escape(data["weather"])}</pre><p>{escape(data["history"])}</p><a style="color:#ff843f" href="/map.webp">Open regional APRS map</a><h2>Recent events</h2><pre>{events}</pre></html>"""
 
 
 def radio_status():
@@ -116,7 +127,16 @@ def aprs_status(weather=False):
                 return "Session packets: " + (", ".join(f"{k}: {v}" for k,v in sorted(data.get("types",{}).items())) or "none yet.")
             if weather:
                 return "Last APRS weather: " + (data["weather"] or "none received this session.")
-            return f"APRS receive only. Dire Wolf connected. Decoded this session: {data['count']}. /aprs stations | types | wx | history"
+            return f"APRS receive only. Dire Wolf connected. Decoded this session: {data['count']}. /aprs map | stations | types | wx | history"
     except (OSError, ValueError, KeyError, TypeError):
         pass
     return "APRS receiver offline. Waiting for Dire Wolf."
+
+
+def map_bytes():
+    path = Path("aprs/map.webp")
+    try:
+        if time.time()-path.stat().st_mtime < 125:
+            return path.read_bytes()
+    except OSError:
+        pass

@@ -15,7 +15,7 @@ import threading
 import json
 import os
 from pathlib import Path
-from watch import Watch, radio_status, aprs_status
+from watch import map_bytes, Watch, radio_status, aprs_status
 from console import Console
 import urllib.request
 import LXMF
@@ -182,6 +182,14 @@ def main():
     def receive(message):
         allowed = console.allowed
         watch.record("Accepted" if message.signature_validated and message.source_hash in allowed else "Rejected")
+        if message.signature_validated and message.source_hash in allowed and message.content.strip()==b"/aprs map":
+            image = map_bytes()
+            if image:
+                send(message.source.identity, "APRS · last hour · approximate reported areas",
+                     {LXMF.FIELD_IMAGE: ["webp", image]})
+            else:
+                send(message.source.identity, "No fresh APRS map available.")
+            return
         result = drop.handle(message, allowed, state / "drop.sqlite")
         if result is None:
             result = lhgit.handle(message, allowed)
