@@ -1,0 +1,13 @@
+set -eu
+mkdir /tree /iso /iso/live /iso/boot /iso/boot/grub
+tar xf - -C /tree
+cd /tree
+rm -f .dockerenv etc/hostname etc/resolv.conf etc/hosts var/lib/systemd/random-seed
+echo last-human >etc/hostname
+echo '127.0.0.1 localhost last-human' >etc/hosts
+touch etc/resolv.conf
+cp boot/vmlinuz-* /iso/live/vmlinuz
+cp boot/initrd.img-* /iso/live/initrd
+cp /src/grub.cfg /iso/boot/grub/
+mksquashfs . /iso/live/filesystem.squashfs -processors 2 -no-progress -comp zstd -Xcompression-level 4 -e boot
+grub-mkrescue -o /out/last-human-os-amd64.iso /iso -- -volid LHOS

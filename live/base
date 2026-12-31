@@ -1,0 +1,5 @@
+FROM python:3.11-slim
+ENV DEBIAN_FRONTEND=noninteractive
+RUN sed -i 's|http://|https://|g' /etc/apt/sources.list.d/debian.sources && apt-get update -o Acquire::Retries=3 && apt-get install -y --no-install-recommends linux-image-amd64 live-boot initramfs-tools systemd-sysv dbus network-manager wpasupplicant iproute2 kmod less nano && rm -rf /var/lib/apt/lists/*
+COPY requirements.txt /tmp/
+RUN pip install --no-cache-dir -r /tmp/requirements.txt

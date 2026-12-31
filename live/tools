@@ -1,0 +1,2 @@
+FROM python:3.11-slim
+RUN sed -i 's|http://|https://|g' /etc/apt/sources.list.d/debian.sources && apt-get update && apt-get install -y --no-install-recommends grub-pc-bin grub-efi-amd64-bin grub-common mtools xorriso squashfs-tools

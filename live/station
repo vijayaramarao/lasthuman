@@ -1,0 +1,6 @@
+FROM lh-live-base
+COPY *.py LICENSE NOTICE LICENSING.md /opt/lh/
+COPY LICENSES /opt/lh/LICENSES
+COPY live/lh.service /etc/systemd/system/
+COPY live/panel /usr/local/bin/
+RUN useradd -m station && chmod 700 /home/station && chmod +x /usr/local/bin/panel && systemctl enable lh.service NetworkManager && mkdir -p /etc/systemd/system/getty@tty1.service.d && printf '[Service]\nExecStart=\nExecStart=-/sbin/agetty --autologin root --noclear %%I linux\n' >/etc/systemd/system/getty@tty1.service.d/local.conf && passwd -l root && echo 'exec /usr/local/bin/panel' > /root/.bash_profile && truncate -s0 /etc/machine-id && echo last-human >/etc/hostname

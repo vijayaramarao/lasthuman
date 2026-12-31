@@ -1,0 +1,13 @@
+#!/bin/bash
+set -euo pipefail
+cd "$(dirname "$0")/.."
+out=$(realpath -m "${1:-../../output/lhos}")
+mkdir -p "$out"
+tar cf - requirements.txt live/base | docker build -t lh-live-base -f live/base -
+docker build -t lh-live-tools - <live/tools
+tar cf - live/station live/lh.service live/panel LICENSE NOTICE LICENSING.md LICENSES monitor.py lhgit.py home.py rescue.py lab.py simulate.py drop.py fieldnotes.py console.py node.py watch.py | docker build -t lh-live -f live/station -
+id=$(docker create lh-live)
+trap 'docker rm "$id" >/dev/null' EXIT
+docker export "$id" | docker run --rm -i -v "$out:/out" -v "$PWD/live:/src:ro" lh-live-tools bash /src/pack
+cd "$out"
+sha256sum last-human-os-amd64.iso > SHA256SUMS

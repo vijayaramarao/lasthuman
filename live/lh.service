@@ -1,0 +1,17 @@
+[Unit]
+Description=Last Human OS Station
+After=NetworkManager.service
+[Service]
+User=station
+WorkingDirectory=/home/station
+ExecStart=/usr/local/bin/python -u /opt/lh/node.py
+Restart=on-failure
+RestartSec=5
+StandardOutput=journal+console
+StandardError=journal+console
+NoNewPrivileges=true
+ProtectSystem=strict
+ReadWritePaths=/home/station
+PrivateTmp=true
+[Install]
+WantedBy=multi-user.target

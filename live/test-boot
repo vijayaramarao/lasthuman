@@ -1,0 +1,27 @@
+#!/bin/bash
+set -eu
+cd "$1"
+mode=${2:-bios}
+opts=()
+if [[ $mode == efi ]]; then cat /usr/share/qemu/edk2-i386-vars.fd /usr/share/qemu/edk2-x86_64-code.fd > edk.fd; opts=(-machine q35 -drive if=pflash,format=raw,file=edk.fd); fi
+log=$mode.serial
+: > "$log"
+qemu-system-x86_64 "${opts[@]}" -m 1536 -smp 2 -cpu max -display none -nic none -device qemu-xhci -drive if=none,id=stick,format=raw,readonly=on,file=last-human-os-amd64.iso -device usb-storage,drive=stick,bootindex=1 -serial file:"$log" -monitor unix:"$mode.sock",server=on,wait=off -no-reboot &
+pid=$!
+trap 'kill "$pid" 2>/dev/null || true' EXIT
+for i in {1..120}; do
+ sleep 1
+ if grep -q 'last-human login:' "$log"; then sleep 19; break; fi
+ kill -0 "$pid"
+done
+python3 - "$mode" <<'PY'
+import socket,time,sys
+m=sys.argv[1]
+s=socket.socket(socket.AF_UNIX)
+s.connect(m+'.sock')
+for cmd in ['screendump '+m+'.png -f png','sendkey 7','sendkey ret','screendump '+m+'guide.png -f png']:
+ s.sendall((cmd+'\n').encode())
+ time.sleep(1)
+PY
+tail -6 "$log"
+grep 'last-human login:' "$log"
