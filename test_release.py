@@ -20,6 +20,13 @@ class Page(HTMLParser):
 
 
 class ReleaseTests(unittest.TestCase):
+    def test_preboot_guide(self):
+        self.assertFalse(Page("live/START-HERE.html").links)
+        for name in ("START-HERE.html", "QUICK.TXT"):
+            self.assertIn("/ping", Path("live", name).read_text())
+            self.assertIn(name, Path("live/pack").read_text())
+        self.assertIn("cat /QUICK.TXT", Path("live/grub.cfg").read_text())
+
     def test_site_links(self):
         page = Page("site/index.html")
         self.assertEqual(len(page.ids), len(set(page.ids)))

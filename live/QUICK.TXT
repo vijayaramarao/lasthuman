@@ -1,0 +1,12 @@
+LAST HUMAN OS / FIRST OFFLINE REPLY
+Use a trusted spare PC. Local console has admin access.
+1. Keep spare router powered, internet port empty. PC on LAN.
+2. Phone: Sideband installed, same Wi-Fi, mobile data off.
+3. Boot Live station. No install. Keep USB inserted.
+4. Check clock (k). Enter refreshes. 6 restarts messaging.
+5. PC: 3 approves a trusted phone's verified LXMF address.
+6. Phone: message the PC's Last Human address with /ping.
+7. Expect Last Human online. Then send /find power.
+No reply? Check addresses, LAN isolation and Sideband discovery.
+7 field notes | 8 diagnostics | 9 shutdown. Session data is lost.
+No emergency dispatch. See START-HERE.html on the image.
