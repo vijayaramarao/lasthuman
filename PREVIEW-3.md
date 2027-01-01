@@ -43,3 +43,10 @@ Before distribution verify exact revisions, dependencies, licences, notices and 
 - Service restrictions are incremental. The automatic administrator console and unsigned boot remain unsuitable for unattended use.
 
 Candidate VM result: isolated UEFI USB boot, hardware report and dashboard with QR verified. Virtual cable loss generated carrier warnings; link returned and dashboard showed interface up, but no observed dispatcher restart or peer delivery proof. Do not rely on automatic recovery. Test a fresh /ping after reconnecting; restart with 6 if needed. QR scan, ZIM reading and multi-peer propagation remain field tests.
+
+## Physical trial · 1 January 2027 AEST
+Operator-reported passes on HP live USB (candidate 7b75972), Ethernet to a powered router, OnePlus running Sideband over Wi-Fi:
+- WAN disconnected and mobile data off: /ping and /rescue list worked.
+- Ethernet disconnected for 30 seconds, reconnected and /ping retried after 60 seconds: reply without manual restart.
+
+Earlier in the session, peer approval enabled replies and clock correction allowed a fresh SAFE check-in. This trial demonstrates recovery on this setup, not which component restored connectivity or operation without a powered LAN.
