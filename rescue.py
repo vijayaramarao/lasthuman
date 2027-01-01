@@ -26,8 +26,8 @@ def handle(msg, allowed, path, now=None):
             db.execute("CREATE TABLE IF NOT EXISTS board (peer BLOB PRIMARY KEY, sent REAL, state TEXT)")
             db.execute("DELETE FROM board WHERE sent <= ?", (now-TTL,))
             if action == "list":
-                rows = db.execute("SELECT peer,sent,state FROM board WHERE state != 'clear' "
-                                  "ORDER BY state, sent DESC")
+                rows = db.execute("SELECT peer,sent,state FROM board WHERE state != 'clear' AND sent <= ? "
+                                  "ORDER BY state, sent DESC", (now+30,))
                 lines = []
                 for peer, sent, state in rows:
                     if peer in allowed:
@@ -40,7 +40,7 @@ def handle(msg, allowed, path, now=None):
                     f"\n+{len(lines)-8} more" if len(lines)>8 else "")
             sent = msg.timestamp
             if not isinstance(sent, (int, float)) or not math.isfinite(sent) or not now-TTL < sent <= now+30:
-                return "Not saved: expired or clock mismatch. Check phone time and resend."
+                return "Not saved: expired or clock mismatch. Compare station and phone clocks. Correct time and send a fresh check-in."
             updated = db.execute("INSERT INTO board VALUES (?,?,?) ON CONFLICT(peer) DO UPDATE "
                                  "SET sent=excluded.sent,state=excluded.state WHERE excluded.sent>board.sent",
                                  (owner, sent, action))

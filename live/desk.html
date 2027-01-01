@@ -1,6 +1,6 @@
 <!doctype html><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1">
 <title>Last Human OS</title>
-<link rel="stylesheet" href="/field.css"><body class="desk"><nav><a href="/desk"><img src="/mark.svg" width="34" alt="">LAST HUMAN OS</a><span>RETICULUM &nbsp; / &nbsp; FIELD STATION</span></nav>
+<link rel="stylesheet" href="/field.css"><body class="desk"><nav><a href="/desk"><img src="/mark.svg" width="34" alt="">LAST HUMAN OS</a><span><time id="clock"></time></span></nav>
 <div class="hero"><div class="eyebrow">LOCAL COMMUNICATIONS</div>
 <h1>STAY<br><span>CONNECTED.</span></h1>
 <div class="eyebrow">YOUR LXMF ADDRESS</div>
@@ -16,6 +16,7 @@
 <footer>Alt + Left: back &nbsp; / &nbsp; Alt + F4: return to station terminal. Check storage mode there before saving files.</footer>
 <script>
 async function refresh(){
+ document.getElementById("clock").textContent=new Date().toLocaleString("en-AU",{dateStyle:"medium",timeStyle:"long"});
  try{let r=await fetch('/status',{cache:'no-store'});let d=await r.json();
  document.getElementById('addr').textContent=d.address;
  document.getElementById('network').textContent=d.paths+' known paths · '+(d.counts.Delivered||0)+' deliveries. Open interface details.';

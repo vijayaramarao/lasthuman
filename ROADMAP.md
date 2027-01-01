@@ -4,7 +4,7 @@ Our measure of progress is whether someone else can keep a useful service runnin
 
 ## Last Human OS · public preview
 
-[Preview 1](OS.md) is for testing, not a dependable emergency service. The next milestones depend on evidence rather than calendar dates.
+[Preview 2](OS.md) is for testing, not a dependable emergency service. The next milestones depend on evidence rather than calendar dates.
 
 1. **Make the first reply repeatable.** Test a spare PC against Sideband with both internet routes disabled. Publish a compatibility list, including failures. Success means a second operator can repeat the drill from the guide.
 2. **Protect the station.** Replace automatic administrator access, verify backup restoration on another machine and introduce signed, repeatable releases with rollback. A checksum alone cannot authenticate a publisher.

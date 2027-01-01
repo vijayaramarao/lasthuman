@@ -7,6 +7,7 @@ while true; do
  mountpoint -q /home/station && echo 'Encrypted station storage mounted' || echo 'Temporary identity | Station data disappears at shutdown.'
  journalctl -u lh -o cat --no-pager | grep '^Last Human:' | tail -1
  nmcli -t -f DEVICE,STATE device
+ date "+k  Set clock    %F %T %Z  | Verify before Rescue"
  echo '1  Status       2  Wi-Fi          3  Approve Sideband peer'
  echo '4  Revoke peer  5  Send message   6  Restart station'
  echo '7  Field guide  8  Diagnostics    9  Power off'
@@ -15,6 +16,29 @@ while true; do
  echo 'u  Unlock data  c  Create vault   i  Install to blank disk'
  read -rp 'Select > ' choice
  case "$choice" in
+ k)
+ echo 'Use a trusted clock. This sets session time, not the firmware clock.'
+ echo 'Choose timezone: Brisbane (Enter), UTC or another name such as Europe/Paris'
+ read -rp 'Zone: ' zone
+ zone=${zone:-Australia/Brisbane}
+ if [[ $zone =~ ^[A-Za-z0-9_+/-]+$ && -f /usr/share/zoneinfo/$zone ]]; then
+   TZ="$zone" date '+Station: %F %T %Z'
+   read -rp 'Correct local time YYYYMMDDHHMMSS (blank cancels): ' stamp
+   if [[ $stamp =~ ^20[0-9]{12}$ ]]; then
+     value="${stamp:0:4}-${stamp:4:2}-${stamp:6:2} ${stamp:8:2}:${stamp:10:2}:${stamp:12:2}"
+     if epoch=$(TZ="$zone" date -d "$value" +%s); then
+       date -u -d "@$epoch" '+Proposed UTC: %F %T'
+       read -rp 'Restart messaging and set clock? Type yes: ' confirm
+       if [[ $confirm == yes ]]; then
+         if date -u -s "@$epoch"; then
+           ln -sfn "/usr/share/zoneinfo/$zone" /etc/localtime
+           systemctl restart lh
+           echo 'Refresh address and send a NEW check-in.'
+         fi
+       fi
+     fi
+   elif [[ -n $stamp ]]; then echo 'Expected 14 digits.'; fi
+ else echo 'Unknown zone.'; fi ;;
  1) python -c 'import urllib.request; print(urllib.request.urlopen("http://127.0.0.1:8787/status",timeout=5).read().decode())' | python -m json.tool ;;
  2) nmcli device wifi list; read -rp 'Network name: ' ssid; nmcli --ask device wifi connect "$ssid" && systemctl restart lh ;;
  3|4|5)

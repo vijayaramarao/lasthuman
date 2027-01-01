@@ -37,3 +37,8 @@ class Rescue(unittest.TestCase):
             self.assertIn("Not saved", self.send("safe", sent=t))
         self.send("safe")
         self.assertIn("No current", self.send("list", now=13599))
+
+    def test_clock_correction(self):
+        self.assertIn("Not saved", self.send("safe", now=46184))
+        self.assertIn("SAFE", self.send("safe"))
+        self.assertIn("No current", self.send("list", now=9000))
