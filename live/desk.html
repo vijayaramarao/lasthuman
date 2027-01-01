@@ -5,6 +5,13 @@
 <h1>STAY<br><span>CONNECTED.</span></h1>
 <div class="eyebrow">YOUR LXMF ADDRESS</div>
 <code id=addr>Checking station…</code></div>
+<details open class="setup"><summary>FIRST REPLY &nbsp; / &nbsp; Connect a phone</summary>
+<div class="steps">
+<div><small>01 / LOCAL LINK</small><p>Keep the router powered. Use the same non-guest LAN. Compare the station clock with your phone.</p><span id="linkcheck">Checking Reticulum…</span></div>
+<div><small>02 / TRUST</small><p>Alt+F4 → 3: approve only a verified phone LXMF address. Press d to return. Scan the station address and paste into a new Sideband conversation.</p></div>
+<div><small>03 / TEST</small><p>Send <code>/ping</code> and wait for “Last Human online.” Then try <code>/find power</code>.</p><a href="/START-HERE">Offline guide</a> · <a href="http://127.0.0.1:8788/">Kiwix (pack required)</a></div>
+<img src="/address.png" width="128" alt="Station address QR; use text above if unavailable">
+</div></details>
 <main>
 <a href="/console"><small>01 / LXMF</small><b>Messages</b>Approve verified contacts or send a message. Operator token in terminal.</a>
 <a href="/call"><small>02 / WEBRTC</small><b>Direct call</b>Voice, video and hold to talk. Exchange codes on a trusted channel.</a>
@@ -19,6 +26,7 @@ async function refresh(){
  document.getElementById("clock").textContent=new Date().toLocaleString("en-AU",{dateStyle:"medium",timeStyle:"long"});
  try{let r=await fetch('/status',{cache:'no-store'});let d=await r.json();
  document.getElementById('addr').textContent=d.address;
+ document.getElementById("linkcheck").textContent=d.interfaces.some(i=>i.status)?"Interface up · peer unverified":"No active interface · check Ethernet or Wi-Fi";
  document.getElementById('network').textContent=d.paths+' known paths · '+(d.counts.Delivered||0)+' deliveries. Open interface details.';
  document.getElementById('radio').textContent=d.radio+' '+d.aprs;
  }catch{for(let id of ['addr','network','radio'])document.getElementById(id).textContent='Station unavailable'}

@@ -1,4 +1,6 @@
 import monitor
+import subprocess
+import re
 from pathlib import Path
 """Loopback-only, read-only operational dashboard."""
 from collections import Counter, deque
@@ -43,10 +45,27 @@ class Watch:
                 if self.headers.get("Host") not in (
                         f"127.0.0.1:{self.server.server_port}", f"localhost:{self.server.server_port}"):
                     return self.send_error(403)
+                if self.path == "/address.png":
+                    address = self.server.watch.address
+                    if not re.fullmatch("[0-9a-f]{32}", address):
+                        return self.send_error(503)
+                    try:
+                        body = subprocess.check_output(
+                            ["/usr/bin/qrencode", "-s", "6", "-o", "-", address], timeout=3)
+                    except (OSError, subprocess.SubprocessError):
+                        return self.send_error(503)
+                    self.send_response(200)
+                    self.send_header("Content-Type", "image/png")
+                    self.send_header("Cache-Control", "no-store")
+                    self.send_header("Cross-Origin-Resource-Policy", "same-origin")
+                    self.send_header("Content-Length", str(len(body)))
+                    self.end_headers()
+                    self.wfile.write(body)
+                    return
                 assets = {"/mark.svg":"image/svg+xml", "/ridge.webp":"image/webp",
                           "/text.woff2":"font/woff2", "/title.woff2":"font/woff2",
                           "/field.css":"text/css"}
-                if self.path in assets or self.path in ("/desk", "/call"):
+                if self.path in assets or self.path in ("/desk", "/call", "/START-HERE"):
                     page = Path(__file__).with_name(self.path[1:] + ("" if self.path in assets else ".html"))
                     if not page.is_file():
                         return self.send_error(404)

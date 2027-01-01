@@ -29,3 +29,8 @@ body:not(.desk) header{margin-top:24px}
 body:not(.desk) section{padding:12px}
 @media(max-width:760px){main{grid-template-columns:1fr 1fr}.hero{background-size:auto,auto,85% auto}.hero code{font-size:12px}nav span{display:none}}
 @media(max-width:540px){main{grid-template-columns:1fr}.hero{background-size:auto,auto,100% auto;background-position:center,center,center 24%;padding-top:165px}.hero h1{font-size:40px}.hero .eyebrow{background:#0c1111db;width:fit-content}body:not(.desk) main{grid-template-columns:1fr 1fr}}
+.setup{border:1px solid #48504a;padding:16px;background:#111c1b;margin:12px 0}
+.setup summary,.setup a{color:#ffa167;cursor:pointer}
+.steps{display:grid;grid-template-columns:repeat(3,1fr) auto;gap:20px;margin-top:16px;font-size:14px}
+.steps p{margin:6px 0}.steps img{image-rendering:pixelated}
+@media(max-width:800px){.steps{grid-template-columns:1fr}}

@@ -5,6 +5,13 @@ After=NetworkManager.service
 User=station
 WorkingDirectory=/home/station
 EnvironmentFile=-/run/lh-model
+ExecStartPre=+/usr/local/bin/check-link
+# root preflight needs writable /run via + prefix
+RestrictSUIDSGID=true
+ProtectKernelTunables=true
+ProtectControlGroups=true
+ProtectKernelModules=true
+LockPersonality=true
 ExecStart=/usr/local/bin/python -u /opt/lh/node.py $MODEL_ARGS
 Restart=on-failure
 RestartSec=5

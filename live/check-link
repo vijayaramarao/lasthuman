@@ -1,0 +1,5 @@
+#!/bin/sh
+rm -f /run/lh-no-link
+if ! LC_ALL=C nmcli -t -f TYPE,STATE device | grep -Eq '^(ethernet|wifi):connected'; then
+ touch /run/lh-no-link
+fi

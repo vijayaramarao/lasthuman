@@ -41,7 +41,31 @@ class ReleaseTests(unittest.TestCase):
     def test_no_remote_desktop_assets(self):
         for path in ("live/desk.html", "live/call.html"):
             for link in Page(path).links:
+                if path == "live/desk.html" and link == "http://127.0.0.1:8788/":
+                    self.assertIn("-i 127.0.0.1 -p 8788", Path("live/lh-library.service").read_text())
+                    continue
                 self.assertTrue(link.startswith("/") and not link.startswith("//"), link)
         for font in ("title.woff2", "text.woff2", "ridge.webp", "mark.svg"):
             self.assertTrue((Path("site") / font).is_file())
             self.assertIn("*.woff2" if font.endswith(".woff2") else font, Path("live/build").read_text())
+
+    def test_setup_assets(self):
+        page = Page("live/desk.html")
+        for link in ("/address.png", "/START-HERE"):
+            self.assertIn(link, page.links)
+            self.assertIn(link, Path("watch.py").read_text())
+
+    def test_recovery_guard(self):
+        import subprocess
+        import tempfile
+        with tempfile.TemporaryDirectory() as folder:
+            script = Path("live/reconnect").read_text().replace("/run/lh-no-link", folder+"/marker")
+            for marked, interface, action, expected in [
+                (False, "eth0", "up", ""), (True, "lo", "up", ""),
+                (True, "eth0", "up", "--no-block try-restart lh.service")]:
+                if marked:
+                    Path(folder, "marker").touch()
+                output = subprocess.check_output(["sh","-c",
+                    'systemctl(){ if [ "$1" != is-active ]; then echo "$@"; fi; }\n'+script,
+                    "dispatcher",interface,action],text=True)
+                self.assertEqual(output.strip(),expected)

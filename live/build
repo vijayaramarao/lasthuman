@@ -6,7 +6,7 @@ mkdir -p "$out"
 tar cf - requirements.txt live/base | docker build -t lh-live-base -f live/base -
 docker build -t lh-live-tools - <live/tools
 docker build -t lh-extras - <live/extras
-tar cf - live/station live/*.service live/panel live/storage live/gui live/xsession live/receiver live/*.html live/field.css site/mark.svg site/ridge.webp site/*.woff2 site/fonts.txt bridge.py aprs_rx.py atlas.py seq.png LICENSE NOTICE LICENSING.md LICENSES monitor.py lhgit.py home.py rescue.py lab.py simulate.py drop.py fieldnotes.py console.py node.py watch.py | docker build -t lh-live -f live/station -
+tar cf - live/station live/*.service live/check-link live/reconnect live/panel live/storage live/gui live/xsession live/receiver live/*.html live/field.css site/mark.svg site/ridge.webp site/*.woff2 site/fonts.txt bridge.py aprs_rx.py atlas.py seq.png LICENSE NOTICE LICENSING.md LICENSES monitor.py lhgit.py home.py rescue.py lab.py simulate.py drop.py fieldnotes.py console.py node.py watch.py | docker build -t lh-live -f live/station -
 id=$(docker create lh-live)
 trap 'docker rm "$id" >/dev/null' EXIT
 model=()
@@ -14,6 +14,7 @@ if [[ -n ${LH_MODEL:-} ]]; then
  test "$(head -c4 "$LH_MODEL")" = GGUF
  model=(-v "$(realpath "$LH_MODEL"):/model.gguf:ro")
 fi
+if [[ -n ${LH_ZIM:-} ]]; then test -s "$LH_ZIM"; model+=(-v "$(realpath "$LH_ZIM"):/library.zim:ro"); fi
 docker export "$id" | docker run --rm -i -v "$out:/out" -v "$PWD/live:/src:ro" "${model[@]}" lh-live-tools bash /src/pack
 cd "$out"
 sha256sum last-human-os-amd64.iso > SHA256SUMS

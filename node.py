@@ -165,6 +165,9 @@ def main():
         identity.to_file(key)
     router = LXMF.LXMRouter(storagepath=str(state))
     local = router.register_delivery_identity(identity, display_name="Last Human")
+    if Path("/run/lh-relay").is_file():
+        router.set_message_storage_limit(megabytes=32)
+        router.enable_propagation()
     watch = Watch(network, local.hash.hex())
     server = watch.server(args.port)
 

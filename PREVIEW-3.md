@@ -33,3 +33,13 @@ All ten issues require an isolated network run and documented, redacted evidence
 - [LXST](https://github.com/markqvist/LXST/blob/master/LICENSE) (CC BY-NC-ND 4.0): do not ship modified versions or assume commercial permission. Keep WebRTC independent.
 
 Before distribution verify exact revisions, dependencies, licences, notices and source obligations.
+
+## Candidate test card
+- The boot menu includes a text guide. Open START-HERE.html from a mounted ISO to print. Not every host exposes the files on raw USB media.
+- Press h for detected interfaces, device paths, RAM and free space; detection is not a functional test. Press d for the three-step setup panel. QR contains only the raw LXMF address: scan as text, compare in person, paste in Sideband. It does not authorise anyone.
+- After starting offline or losing the last managed Ethernet/Wi-Fi connection, a NetworkManager up event requests a messaging service restart. Wait for startup before sending; an in-flight transfer can fail. Check with 8; use 6 if needed.
+- Optional: set LH_ZIM to a trusted, redistributable single ZIM file when running live/build. Kiwix serves it on loopback port 8788 from live media. No archive in the test ISO. The link will not connect without one.
+- p then ENABLE opts into experimental LXMF propagation until reboot or DISABLE. This advertises a relay and may use bandwidth and retain third-party data. 32 MB is a target, not a disk quota. Disabling does not purge stored messages. Use only in an isolated trial without persistent data. This is not a Meshtastic gateway.
+- Service restrictions are incremental. The automatic administrator console and unsigned boot remain unsuitable for unattended use.
+
+Candidate VM result: isolated UEFI USB boot, hardware report and dashboard with QR verified. Virtual cable loss generated carrier warnings; link returned and dashboard showed interface up, but no observed dispatcher restart or peer delivery proof. Do not rely on automatic recovery. Test a fresh /ping after reconnecting; restart with 6 if needed. QR scan, ZIM reading and multi-peer propagation remain field tests.

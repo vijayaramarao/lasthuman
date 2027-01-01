@@ -1,0 +1,12 @@
+[Unit]
+Description=Last Human offline ZIM reader
+ConditionPathExists=/run/live/medium/live/library.zim
+[Service]
+DynamicUser=yes
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+ExecStart=/usr/bin/kiwix-serve -i 127.0.0.1 -p 8788 /run/live/medium/live/library.zim
+[Install]
+WantedBy=multi-user.target

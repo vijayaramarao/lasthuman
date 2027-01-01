@@ -13,4 +13,5 @@ cp /src/grub.cfg /iso/boot/grub/
 cp /src/START-HERE.html /src/QUICK.TXT /iso/
 mksquashfs . /iso/live/filesystem.squashfs -processors 2 -no-progress -comp zstd -Xcompression-level 4 -e boot
 if test -s /model.gguf; then cp /model.gguf /iso/live/model.gguf; fi
+if test -s /library.zim; then cp /library.zim /iso/live/library.zim; fi
 grub-mkrescue -o /out/last-human-os-amd64.iso /iso -- -volid LHOS
