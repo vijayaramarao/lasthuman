@@ -2,6 +2,31 @@
 
 Our measure of progress is whether someone else can keep a useful service running without its original operator. These are priorities, not delivery dates.
 
+## 20 modules · development tracker
+
+These are work items, not 20 shipped features. Each issue records evidence and remaining tests. [Preview 3 field notes](PREVIEW-3.md) describe the candidate, not the Preview 2 download.
+
+- [#1 LH Intelligence: Verify offline Sideband to Ollama replies](https://github.com/vijayaramarao/lasthuman/issues/1)
+- [#2 LH Watch: Display interface and delivery health](https://github.com/vijayaramarao/lasthuman/issues/2)
+- [#3 LH Core: Install and restart the Linux responder](https://github.com/vijayaramarao/lasthuman/issues/3)
+- [#4 LH Lab: Simulate link loss](https://github.com/vijayaramarao/lasthuman/issues/4)
+- [#5 LH Drop: Resume interrupted transfers](https://github.com/vijayaramarao/lasthuman/issues/5)
+- [#6 LH Library: Search and sync articles](https://github.com/vijayaramarao/lasthuman/issues/6)
+- [#7 LH Git: Exchange Git bundles](https://github.com/vijayaramarao/lasthuman/issues/7)
+- [#8 LH Bridge: Forward opt-in messages without loops](https://github.com/vijayaramarao/lasthuman/issues/8)
+- [#9 LH Home: Read Home Assistant telemetry](https://github.com/vijayaramarao/lasthuman/issues/9)
+- [#10 LH Rescue: Expire emergency check-ins](https://github.com/vijayaramarao/lasthuman/issues/10)
+- [#11 LH Connect: Verify QR contact exchange and desktop sending](https://github.com/vijayaramarao/lasthuman/issues/11)
+- [#12 LH Call: Test voice, video and push-to-talk on real devices](https://github.com/vijayaramarao/lasthuman/issues/12)
+- [#13 LH Atlas: Navigate offline map regions](https://github.com/vijayaramarao/lasthuman/issues/13)
+- [#14 LH Radio: Distinguish device connection from reception](https://github.com/vijayaramarao/lasthuman/issues/14)
+- [#15 LH Community: Publish expiring local notices](https://github.com/vijayaramarao/lasthuman/issues/15)
+- [#16 LH Power: Prioritise messaging during outages](https://github.com/vijayaramarao/lasthuman/issues/16)
+- [#17 LH Vault: Restore encrypted identities on another station](https://github.com/vijayaramarao/lasthuman/issues/17)
+- [#18 LH Learn: Run an unaided first-reply drill](https://github.com/vijayaramarao/lasthuman/issues/18)
+- [#19 LH Network: Verify recovery after losing the local link](https://github.com/vijayaramarao/lasthuman/issues/19)
+- [#20 LH Station: Restrict local administration](https://github.com/vijayaramarao/lasthuman/issues/20)
+
 ## Last Human OS · public preview
 
 [Preview 2](OS.md) is for testing, not a dependable emergency service. The next milestones depend on evidence rather than calendar dates.

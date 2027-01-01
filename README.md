@@ -1,6 +1,8 @@
 # Last Human · Communications you can run yourself
 
-**New: [Last Human OS · Preview 2](https://github.com/vijayaramarao/lasthuman/releases/tag/v0.4.0-preview.2)** — boot a spare PC from USB, pair an Android phone and try a local check-in. [Start here](OS.md) · [Report a result](https://github.com/vijayaramarao/lasthuman/issues/new?template=field-test.md) · [Help build it](CONTRIBUTING.md)
+**Development:** [20-module roadmap](ROADMAP.md) · [Preview 3 field results](PREVIEW-3.md). One PC and Android phone exchanged messages on a powered LAN without internet. Preview 3 is source-only on GitHub.
+
+**Public download: [Last Human OS · Preview 2](https://github.com/vijayaramarao/lasthuman/releases/tag/v0.4.0-preview.2)** — boot a spare PC from USB, pair an Android phone and try a local check-in. [Start here](OS.md) · [Report a result](https://github.com/vijayaramarao/lasthuman/issues/new?template=field-test.md) · [Help build it](CONTRIBUTING.md)
 
 ![Last Human OS dashboard booted in an offline VM](site/station.webp)
 

@@ -1,4 +1,4 @@
-# First reply milestone • audit of 1978139 • 1 January 2027
+# First reply milestone • baseline audit of 1978139 • 1 January 2027
 
 All ten issues require an isolated network run and documented, redacted evidence. An implemented command alone does not close an issue. Record hardware, image hash, isolation method, expected and actual results, limitations and recovery steps.
 
@@ -14,17 +14,17 @@ All ten issues require an isolated network run and documented, redacted evidence
 9. Home: home.py reads host metrics. Test read-only Home Assistant telemetry, including stale and unavailable states.
 10. Rescue: test_rescue.py covers expiry and skew. Verify delivery versus saved state on phone, no position by default and explicit consent before any location sharing.
 
-## New backlog (planning IDs, not GitHub issue numbers)
-- Learn: print live/START-HERE.html or open the boot menu guide. A first-time operator should receive /find power without coaching in 15 minutes. Record failures as well as successes.
-- Network: unplug/reconnect Ethernet and recover without restarting manually.
-- Connect: verify QR contact import against Sideband and require explicit approval.
-- Station: remove automatic administrator access; boot and message as unprivileged user.
-- Vault: restore encrypted identity to a second machine; test wrong passphrase.
-- Call: prove mute and hang-up with two physical endpoints on isolated Wi-Fi.
-- Atlas: navigate a cached region without external requests.
-- Radio: unplug receiver; distinguish disconnected from quiet.
-- Community: publish and expire a local notice across two authorised stations.
-- Power: simulate mains loss and preserve messaging while pausing inference.
+## Additional modules (GitHub issues #11–20)
+- [#18 Learn](https://github.com/vijayaramarao/lasthuman/issues/18): print live/START-HERE.html or open the boot menu guide. A first-time operator should receive /find power without coaching in 15 minutes. Record failures as well as successes.
+- [#19 Network](https://github.com/vijayaramarao/lasthuman/issues/19): unplug/reconnect Ethernet and recover without restarting manually.
+- [#11 Connect](https://github.com/vijayaramarao/lasthuman/issues/11): verify QR contact import against Sideband and require explicit approval.
+- [#20 Station](https://github.com/vijayaramarao/lasthuman/issues/20): remove automatic administrator access; boot and message as unprivileged user.
+- [#17 Vault](https://github.com/vijayaramarao/lasthuman/issues/17): restore encrypted identity to a second machine; test wrong passphrase.
+- [#12 Call](https://github.com/vijayaramarao/lasthuman/issues/12): prove mute and hang-up with two physical endpoints on isolated Wi-Fi.
+- [#13 Atlas](https://github.com/vijayaramarao/lasthuman/issues/13): navigate a cached region without external requests.
+- [#14 Radio](https://github.com/vijayaramarao/lasthuman/issues/14): unplug receiver; distinguish disconnected from quiet.
+- [#15 Community](https://github.com/vijayaramarao/lasthuman/issues/15): publish and expire a local notice across two authorised stations.
+- [#16 Power](https://github.com/vijayaramarao/lasthuman/issues/16): simulate mains loss and preserve messaging while pausing inference.
 
 ## Upstream shortlist, not bundled
 - [Kiwix tools](https://github.com/kiwix/kiwix-tools) (GPL-3.0): test a loopback-only library with a small licensed ZIM. Review content rights separately.
@@ -50,3 +50,5 @@ Operator-reported passes on HP live USB (candidate 7b75972), Ethernet to a power
 - Ethernet disconnected for 30 seconds, reconnected and /ping retried after 60 seconds: reply without manual restart.
 
 Earlier in the session, peer approval enabled replies and clock correction allowed a fresh SAFE check-in. This trial demonstrates recovery on this setup, not which component restored connectivity or operation without a powered LAN.
+
+The operator also confirmed PC-to-phone receipt. A graphical submission returned HTTP 403; the later receipt does not prove that submission succeeded. Use terminal option 5 while investigating. C6L status and Dire Wolf responded together, but no over-air packet was confirmed on this station. For the clock, leave Zone blank or use Australia/Brisbane; the short name Brisbane failed.
